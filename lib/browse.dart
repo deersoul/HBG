@@ -331,7 +331,7 @@ class _FavoriteButtonState extends State<FavoriteButton> {
   }
 }
 
-const _appVersion = '해볼까  1.1.1';
+const _appVersion = '해볼까  1.1.2';
 const _blog = 'https://blog.naver.com/deersoul6662';
 
 Future<void> _openBlog(BuildContext context) async {
@@ -401,6 +401,43 @@ Future<void> _developerInfo(BuildContext context) => showDialog<void>(
   ),
 );
 
+Future<void> _privacyPolicy(BuildContext context) async {
+  final policy = await DefaultAssetBundle.of(
+    context,
+  ).loadString('assets/privacy-policy.txt');
+  if (!context.mounted) return;
+  await Navigator.push<void>(
+    context,
+    MaterialPageRoute(
+      builder: (ctx) => Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              bar('개인정보처리방침', back: () => Navigator.pop(ctx)),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(22, 12, 22, 32),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 640),
+                    child: SelectableText(
+                      policy,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        height: 1.65,
+                        color: ink,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 Future<void> settings(BuildContext context, Journal book) =>
     showModalBottomSheet<void>(
       context: context,
@@ -451,6 +488,12 @@ Future<void> settings(BuildContext context, Journal book) =>
                     title: label('개발자 정보', 17),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => _developerInfo(ctx),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.privacy_tip_outlined),
+                    title: label('개인정보처리방침', 17),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => _privacyPolicy(ctx),
                   ),
                   const Divider(color: line),
                   gap(14),

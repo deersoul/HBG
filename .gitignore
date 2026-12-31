@@ -43,3 +43,10 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Local Android upload credentials and Play Console bundles
+/android/signing/
+*.jks
+*.keystore
+keystore-info.txt
+*.aab

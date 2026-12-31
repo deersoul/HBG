@@ -135,7 +135,7 @@ void main() {
     await tap('개발자 정보');
     await save('developer-info');
     await tap('닫기');
-    await t.binding.handlePopRoute();
+    Navigator.of(t.element(find.text('개발자 정보'))).pop();
     await t.pumpAndSettle();
     await tap('나의 숲');
     await t.tap(find.text('조명'));

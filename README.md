@@ -1,5 +1,11 @@
 # 해볼까 · 일상 랜덤 챌린지
 
+## Google Play용 1.1.2 (4)
+
+- 앱 ID `com.deershop.hbg` · Android API 24 이상 · 대상 API 36
+- [개인정보처리방침](https://raw.githubusercontent.com/deersoul/HBG/main/assets/privacy-policy.txt) · 앱의 **설정 → 개인정보처리방침**에서도 같은 내용을 오프라인으로 볼 수 있습니다.
+- 서명된 AAB는 로컬에서 빌드합니다. Play Console에는 AAB 파일만 업로드합니다.
+
 ## Android 테스트 APK
 
 **[해볼까 1.1.1 (3) APK 다운로드](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.1.1.apk)** · [저장소에서 파일 보기](release/HBG-1.1.1.apk)
@@ -16,7 +22,7 @@ Android 7.0 이상에서 설치할 수 있는 70.9 MiB 범용 APK입니다. 테�
 
 </details>
 
-Flutter로 만든 Android 및 웹 앱입니다. 버전은 1.1.1+3이고 Android 패키지 이름은 `com.deershop.hbg`입니다.
+위 테스트 APK는 이전 버전 1.1.1+3입니다. 마켓용 버전은 서명 키가 다르므로 기존 테스트 앱 위에 그대로 설치할 수 없습니다. 앱 삭제 전에 필요한 기록을 따로 보관하세요.
 
 ## 1.1.1에서 달라진 점
 
@@ -51,10 +57,10 @@ flutter analyze
 flutter test
 flutter test --platform chrome test/browser_check.dart
 flutter build web --release --no-web-resources-cdn --pwa-strategy=none
-flutter build apk --release
+flutter build appbundle --release
 ```
 
-Android 빌드는 JDK 17과 Android SDK 36을 사용합니다. 현재 Gradle의 release는 로컬 설치용 디버그 서명입니다. 마켓에 배포할 때는 전용 업로드 키와 AAB가 필요합니다.
+Android 빌드는 JDK 17과 Android SDK 36을 사용합니다. 디버그 실행은 업로드 키 없이 가능합니다. 릴리스 빌드는 로컬의 `android/signing/`에 기존 업로드 JKS와 `keystore-info.txt`를 복원한 후 실행하세요. 두 파일과 AAB는 Git에서 제외합니다. 빌드 결과는 `build/app/outputs/bundle/release/app-release.aab`에 생성됩니다.
 
 3차 디자인 시안은 `design/v3`에 있습니다. 음악과 효과음은 Sound로 제작했고 앱에는 WAV를 포함합니다. Pretendard 라이선스는 `assets/fonts/OFL-Pretendard.txt`에 있습니다.
 

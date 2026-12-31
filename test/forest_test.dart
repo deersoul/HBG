@@ -160,5 +160,12 @@ void main() {
     await t.tap(find.text('닫기'));
     await t.pumpAndSettle();
     expect(find.text('배경음악'), findsOneWidget);
+    await t.tap(find.text('개인정보처리방침'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('해볼까 개인정보처리방침'), findsOneWidget);
+    expect(find.textContaining('deersoul6662@naver.com'), findsOneWidget);
+    await t.tap(find.byTooltip('돌아가기'));
+    await t.pumpAndSettle();
+    expect(find.text('개발자 정보'), findsOneWidget);
   });
 }

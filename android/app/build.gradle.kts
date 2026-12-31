@@ -1,8 +1,17 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+val signingInfo = rootProject.file("signing/keystore-info.txt")
+val upload = Properties().apply {
+    if (signingInfo.isFile) {
+        signingInfo.reader(Charsets.UTF_8).use { load(it) }
+    }
 }
 
 android {
@@ -20,22 +29,38 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.deershop.hbg"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 24
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("upload") {
+            storeType = "JKS"
+            storeFile = signingInfo.parentFile.resolve(upload.getProperty("storeFile", "hbg-upload.jks"))
+            storePassword = upload.getProperty("storePassword")
+            keyAlias = upload.getProperty("keyAlias")
+            keyPassword = upload.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("upload")
         }
+    }
+}
+
+// Keep debug builds usable on a fresh checkout. Never ship an unsigned release.
+if (listOf("storeFile", "storePassword", "keyAlias", "keyPassword").any {
+        upload.getProperty(it).isNullOrBlank()
+    }) {
+    tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+        doFirst { error("Restore android/signing/keystore-info.txt and the upload JKS before building a release.") }
     }
 }
 
