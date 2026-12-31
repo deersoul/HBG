@@ -264,7 +264,8 @@ class _ReviewState extends State<Review> {
 class EntryList extends StatelessWidget {
   final Journal book;
   final List<Entry> values;
-  const EntryList(this.book, this.values, {super.key});
+  final ValueChanged<Entry>? onOpen;
+  const EntryList(this.book, this.values, {this.onOpen, super.key});
   @override
   Widget build(BuildContext context) => Column(
     children: [
@@ -289,32 +290,37 @@ class EntryList extends StatelessWidget {
         Expanded(
           child: ListView.builder(
             padding: const EdgeInsets.all(20),
-            itemCount: book.entries.length,
+            itemCount: values.length,
             itemBuilder: (context, i) {
-              final item = book.entries[i];
+              final item = values[i];
               return Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: InkWell(
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (ctx) => Scaffold(
-                        body: SafeArea(
-                          child: Column(
-                            children: [
-                              bar('도전 돌아보기', back: () => Navigator.pop(ctx)),
-                              Expanded(
-                                child: ListView(
-                                  padding: const EdgeInsets.all(20),
-                                  children: [card(ctx, item, true)],
+                  onTap: onOpen != null
+                      ? () => onOpen!(item)
+                      : () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (ctx) => Scaffold(
+                              body: SafeArea(
+                                child: Column(
+                                  children: [
+                                    bar(
+                                      '도전 돌아보기',
+                                      back: () => Navigator.pop(ctx),
+                                    ),
+                                    Expanded(
+                                      child: ListView(
+                                        padding: const EdgeInsets.all(20),
+                                        children: [card(ctx, item, true)],
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ],
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                  ),
                   child: card(context, item, false),
                 ),
               );

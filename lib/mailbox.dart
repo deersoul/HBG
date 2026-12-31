@@ -1,10 +1,9 @@
 import 'dart:async';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
+import 'card_image.dart';
 import 'journal.dart';
 import 'letters.dart';
 import 'style.dart';
@@ -131,24 +130,8 @@ class _MailboxState extends State<Mailbox> with WidgetsBindingObserver {
     setState(() => busy = true);
     try {
       await precacheImage(const AssetImage('assets/haebom.png'), context);
-      await WidgetsBinding.instance.endOfFrame;
-      if (!mounted || _card.currentContext == null) return;
-      final boundary =
-          _card.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-      final image = await boundary.toImage(
-        pixelRatio: 1080 / boundary.size.width,
-      );
-      try {
-        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-        if (!mounted) return;
-        final done = await _channel.invokeMethod<bool>(
-          share ? 'shareImage' : 'saveImage',
-          bytes!.buffer.asUint8List(),
-        );
-        if (!share && done == true) toast('편지 이미지를 저장했어요.');
-      } finally {
-        image.dispose();
-      }
+      final done = await exportCard(_card, share: share);
+      if (mounted && !share && done) toast('편지 이미지를 저장했어요.');
     } catch (_) {
       toast(share ? '공유 화면을 열지 못했어요.' : '이미지를 저장하지 못했어요.');
     } finally {

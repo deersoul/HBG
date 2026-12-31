@@ -41,12 +41,12 @@ internal class LetterImages(private val activity: Activity) {
                 val send = Intent(Intent.ACTION_SEND).apply {
                     type = "image/png"
                     putExtra(Intent.EXTRA_STREAM, uri)
-                    clipData = ClipData.newUri(activity.contentResolver, "해봄이의 편지", uri)
+                    clipData = ClipData.newUri(activity.contentResolver, "해볼까", uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
                 activity.runOnUiThread {
                     try {
-                        activity.startActivity(Intent.createChooser(send, "편지 공유하기"))
+                        activity.startActivity(Intent.createChooser(send, "이미지 공유하기"))
                         reply.success(true)
                     } catch (_: Exception) { reply.error("share", null, null) }
                 }
