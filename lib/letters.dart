@@ -2,6 +2,62 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'style.dart';
 
+const _letters = MethodChannel('hbg/letters');
+
+// Check once after the intro, never on resume from a permission dialog.
+Future<void> offerLetters(BuildContext context) async {
+  try {
+    final state = await _letters.invokeMapMethod<String, bool>('status');
+    if (!context.mounted ||
+        state == null ||
+        state['configured'] != true ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    final allowed = state['allowed'] == true;
+    if (allowed && state['enabled'] == true) return;
+    final needsSettings = !allowed && state['canAsk'] != true;
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: cream,
+        icon: const Icon(Icons.mark_email_unread_outlined, color: green),
+        title: const Text('해봄이의 편지를 받아볼까요?'),
+        content: const SingleChildScrollView(
+          child: Text(
+            '매일 저녁 8시, 해봄이가 짧은 응원 한마디를 보내요.\n\n알림을 켜면 Google Firebase가 기기별 설치 식별자를 처리해요. 설정에서 언제든 끌 수 있어요.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('다음에'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(needsSettings ? '알림 설정 열기' : '편지 받기'),
+          ),
+        ],
+      ),
+    );
+    if (accepted != true || !context.mounted) return;
+    if (needsSettings) {
+      await _letters.invokeMethod<void>('settings', true);
+    } else if (allowed ||
+        await _letters.invokeMethod<bool>('permission') == true) {
+      await _letters.invokeMethod('subscribe', true);
+    }
+  } on MissingPluginException {
+    // No notification bridge on other platforms.
+  } on PlatformException {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('설정에서 해봄이의 편지 알림을 다시 확인해 주세요.')),
+      );
+    }
+  }
+}
+
 Future<void> showLetters(BuildContext context) async {
   final lines =
       (await DefaultAssetBundle.of(context).loadString('assets/letters.txt'))
@@ -29,7 +85,7 @@ class _LetterSheet extends StatefulWidget {
 }
 
 class _LetterState extends State<_LetterSheet> with WidgetsBindingObserver {
-  static const channel = MethodChannel('hbg/letters');
+  static const channel = _letters;
   bool configured = false, enabled = false, busy = false, blocked = false;
   int index = 0;
   String? feedback;

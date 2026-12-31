@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hbg/browse.dart';
 import 'package:hbg/journal.dart';
+import 'package:hbg/letters.dart';
 
 class _TestBundle extends CachingAssetBundle {
   @override
@@ -19,6 +20,65 @@ class _TestBundle extends CachingAssetBundle {
 
 void main() {
   const channel = MethodChannel('hbg/letters');
+
+  testWidgets('launch prompt respects permission, opt-out and deferral', (
+    t,
+  ) async {
+    final messenger = t.binding.defaultBinaryMessenger;
+    final calls = <String>[];
+    final state = {
+      'configured': true,
+      'enabled': true,
+      'allowed': false,
+      'canAsk': true,
+    };
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call.method);
+      if (call.method == 'permission') return state['allowed'];
+      if (call.method == 'status') return state;
+      expect(call.arguments, isTrue);
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await t.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => offerLetters(context),
+              child: const Text('start'),
+            ),
+          ),
+        ),
+      ),
+    );
+    Future<void> tap(String text) async {
+      await t.tap(find.text(text));
+      await t.pumpAndSettle();
+    }
+
+    await tap('start');
+    await tap('다음에');
+    expect(calls, ['status']);
+    await tap('start');
+    await tap('편지 받기');
+    expect(calls.last, 'permission');
+    expect(calls, isNot(contains('subscribe')));
+    state['canAsk'] = false;
+    await tap('start');
+    await tap('알림 설정 열기');
+    expect(calls.last, 'settings');
+    state['allowed'] = true;
+    await tap('start');
+    expect(find.byType(AlertDialog), findsNothing);
+    state['enabled'] = false;
+    await tap('start');
+    await tap('편지 받기');
+    expect(calls.last, 'subscribe');
+    state['configured'] = false;
+    await tap('start');
+    expect(find.byType(AlertDialog), findsNothing);
+  });
 
   for (final configured in [false, true]) {
     testWidgets(

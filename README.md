@@ -2,19 +2,23 @@
 
 ## Android 테스트 APK
 
-**[해볼까 1.1.4 빌드 7 APK 다운로드 · Firebase 연결](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.1.4-7-firebase.apk)** · [저장소에서 파일 보기](release/HBG-1.1.4-7-firebase.apk)
+**[해볼까 1.1.5 빌드 8 APK 다운로드](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.1.5-8.apk)** · [저장소에서 파일 보기](release/HBG-1.1.5-8.apk)
 
-**푸시 테스트에 참여하려면** 앱에서 **설정 → 해봄이의 편지 → 매일 저녁 8시에 받기**를 켜고 알림을 허용해 주세요. 수신은 기본으로 꺼져 있어요. 켜면 Google Firebase가 알림 전송에 필요한 설치 식별자를 처리합니다. 같은 메뉴에서 언제든 끌 수 있어요.
+빌드 8부터 **설정 → 해봄이의 편지 → 매일 저녁 8시에 받기**는 기본으로 켜져 있어요. 이전에 선택한 설정은 유지합니다. 앱 수신 설정이나 휴대폰 알림 권한이 꺼져 있으면 앱을 새로 실행할 때 한 번 안내합니다. **다음에**를 누르면 그대로 앱을 이용할 수 있어요. 알림 수신에는 Google Firebase가 기기별 설치 식별자를 사용합니다.
+
+[이전 버전 1.1.4 빌드 7 APK 다운로드](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.1.4-7-firebase.apk) · 빌드 7은 설정에서 직접 편지 받기를 켜 주세요.
 
 한국 시간 매일 저녁 8시에 [해봄이의 편지](assets/letters.txt) 중 한 통을 보냅니다. 기기에 따라 도착은 늦어질 수 있어요. **이 폰에 미리 보내기**를 누르면 기기에서 바로 알림을 확인할 수 있어요. 알림을 누르면 해볼까가 열립니다. [개발자용 Firebase 연결 및 발송 설정](docs/letters.md)
 
-Android 7.0 이상에서 설치할 수 있습니다. 기존 테스트 APK(빌드 6 포함) 위에 **업데이트**로 설치하세요. Google Play 설치본은 서명이 달라 설치가 거부될 수 있습니다. **앱을 삭제하면 기기에 저장된 기록이 사라집니다.**
+Android 7.0 이상에서 설치할 수 있습니다. 기존 테스트 APK 위에 **업데이트**로 설치하세요. Google Play 설치본은 서명이 달라 설치가 거부될 수 있습니다. **앱을 삭제하면 기기에 저장된 기록이 사라집니다.**
 
 <details>
 <summary>APK 파일 검증</summary>
 
 - 테스트 키 서명 · APK Signature Scheme v2 검증 완료
-- 파일 크기 74,919,309바이트
+- 빌드 8 파일 크기 74,919,309바이트
+- SHA-256 `C32888B2CDA3982D740C5C98EF9565E6F96EF0A0AD1721B0C4F5FDA81789BEF1`
+- 빌드 7 파일 크기 74,919,309바이트
 - SHA-256 `DA4443296E45EB6A81B9A9A1A608BD875AC6EC763112716F6C5787DC42D525E0`
 
 </details>

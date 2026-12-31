@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'journal.dart';
+import 'letters.dart';
 import 'style.dart';
 import 'records.dart';
 import 'history.dart';
@@ -88,6 +89,9 @@ class _DashboardState extends State<Dashboard> {
   void dismiss() {
     timer?.cancel();
     setState(() => intro = false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !book.browser) unawaited(offerLetters(context));
+    });
   }
 
   @override

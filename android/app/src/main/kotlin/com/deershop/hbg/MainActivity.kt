@@ -27,19 +27,26 @@ class MainActivity : FlutterActivity() {
     private val letters by lazy { Letters(this) }
     private var channel: MethodChannel? = null
     private var waiting: MethodChannel.Result? = null
+    private var returningFromSettings = false
+    private var enableOnReturn = false
+
+    private fun canAskPermission() = Build.VERSION.SDK_INT >= 33 &&
+        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+        (!letters.permissionRequested || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS))
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hbg/letters")
         channel?.setMethodCallHandler { call, reply ->
             when (call.method) {
-                "status" -> reply.success(letters.status())
+                "status" -> reply.success(letters.status() + ("canAsk" to canAskPermission()))
                 "permission" -> {
                     if (waiting != null) {
                         reply.error("busy", null, null)
                     } else if (Build.VERSION.SDK_INT >= 33 &&
                         checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                         waiting = reply
+                        letters.permissionRequested = true
                         requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 8612)
                     } else reply.success(letters.allowed)
                 }
@@ -54,6 +61,8 @@ class MainActivity : FlutterActivity() {
                         else -> Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                             .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
                     }
+                    returningFromSettings = true
+                    enableOnReturn = call.arguments == true
                     startActivity(screen)
                     reply.success(null)
                 }
@@ -66,6 +75,16 @@ class MainActivity : FlutterActivity() {
             }
         }
         letters.subscribeAgain()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (returningFromSettings) {
+            returningFromSettings = false
+            if (enableOnReturn && letters.allowed) letters.setEnabled(true)
+            else letters.subscribeAgain()
+            enableOnReturn = false
+        }
     }
 
     override fun onRequestPermissionsResult(code: Int, permissions: Array<String>, results: IntArray) {

@@ -26,7 +26,10 @@ internal class Letters(private val context: Context) {
     private val prefs = context.getSharedPreferences("haebom_letters", Context.MODE_PRIVATE)
     private val manager = context.getSystemService(NotificationManager::class.java)
     private val configured get() = FirebaseApp.getApps(context).isNotEmpty()
-    private val enabled get() = prefs.getBoolean("enabled", false)
+    private val enabled get() = prefs.getBoolean("enabled", true)
+    var permissionRequested: Boolean
+        get() = prefs.getBoolean("permissionRequested", false)
+        set(value) { prefs.edit().putBoolean("permissionRequested", value).apply() }
 
     init {
         if (Build.VERSION.SDK_INT >= 26) {
@@ -44,7 +47,11 @@ internal class Letters(private val context: Context) {
     fun status() = mapOf("configured" to configured, "enabled" to enabled, "allowed" to allowed)
 
     fun subscribeAgain() {
-        if (configured && enabled && allowed) FirebaseMessaging.getInstance().subscribeToTopic(TOPIC)
+        if (configured && enabled && allowed) {
+            val fcm = FirebaseMessaging.getInstance()
+            if (!fcm.isAutoInitEnabled) fcm.isAutoInitEnabled = true
+            fcm.subscribeToTopic(TOPIC)
+        }
     }
 
     fun setEnabled(value: Boolean) = synchronized(lock) {
