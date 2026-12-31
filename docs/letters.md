@@ -27,7 +27,7 @@
 | [Secrets](https://github.com/deersoul/HBG/settings/secrets/actions) → New repository secret | `FIREBASE_FCM_SERVICE_ACCOUNT` | 3단계 발송용 서비스 계정 JSON 전체 내용 |
 | [Variables](https://github.com/deersoul/HBG/settings/variables/actions) → New repository variable | `FIREBASE_PROJECT_ID` | 1단계 프로젝트 ID. 표시 이름이나 프로젝트 번호와 구분합니다. |
 
-자동 발송용 변수 `HBG_LETTERS_ENABLED`는 아직 만들지 않습니다. [GitHub Actions 비밀 관리 안내](https://docs.github.com/ko/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)
+정기 발송은 기본으로 켜져 있습니다. 설정 점검 중에는 **Variables**에 `HBG_LETTERS_ENABLED`를 `false`로 저장하면 자동 발송을 중지할 수 있습니다. [GitHub Actions 비밀 관리 안내](https://docs.github.com/ko/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)
 
 ## 5. 실제 발송 없이 검증하기
 
@@ -35,6 +35,8 @@
 
 ## 6. 저녁 편지 시작하기
 
-첫 수신 시험은 Firebase 연결 APK를 테스트 기기에만 설치한 상태에서 진행합니다. 실제 발송을 원하는 시점에 **Variables**에서 `HBG_LETTERS_ENABLED`를 `true`로 추가합니다. 이후 한국 시간 매일 저녁 8시를 기준으로 수신을 켠 기기에 편지 한 통을 보냅니다. GitHub Actions 실행과 기기 수신은 늦어질 수 있습니다. 당일 자정이 지나면 해당 편지는 표시하지 않습니다. 전체 발송을 멈추려면 변수를 삭제하거나 `false`로 변경합니다.
+[Haebom letters](https://github.com/deersoul/HBG/actions/workflows/haebom-letters.yml)는 한국 시간 매일 20시(UTC 11시)에 실행됩니다. [편지 목록](../assets/letters.txt)에서 한국 날짜에 따라 한 줄을 골라 FCM 구독 기기에 보냅니다. 발송을 중지하려면 **Variables**에서 `HBG_LETTERS_ENABLED`를 `false`로 설정합니다. `true`로 바꾸거나 변수를 삭제하면 재개됩니다. 수동 실행은 검증만 합니다.
+
+실행과 기기 수신은 지연될 수 있으며 당일 자정이 지나면 그날 편지는 표시하지 않습니다. 공개 저장소에서 60일간 활동이 없으면 [GitHub가 예약 워크플로를 비활성화할 수 있습니다](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). 이 경우 Actions에서 워크플로를 다시 활성화하세요.
 
 출시 전에는 [Firebase 데이터 공개 안내](https://firebase.google.com/docs/android/play-data-disclosure?hl=ko)에 따라 설치 식별자 및 메시지 수신 관련 처리를 확인하고 개인정보처리방침과 Google Play 데이터 보안 항목에 반영합니다. 사진과 미션 후기는 발송에 사용하지 않습니다.
