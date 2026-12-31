@@ -7,6 +7,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hbg/journal.dart';
 import 'package:hbg/main.dart';
 
+// Run with --dart-define=PLAY_SHOTS=true to lay out each store surface
+// at its own viewport. All captures use production widgets and sample data.
+const playShots = bool.fromEnvironment('PLAY_SHOTS');
+const phone = Size(468, 832);
+const tablet7 = Size(612, 1088);
+const square = Size(840, 840);
+const landscape = Size(960, 720);
+const cover = Size(520, 832);
+const shots = {
+  '02-home': ('01-home', '01-home-1x1', square),
+  '03-mission': ('02-mission', '03-mission-10x16', cover),
+  '04-forest': ('03-forest', '04-forest-1x1', square),
+  '06-history': ('04-journal', '02-journal-4x3', landscape),
+  '05-review': ('05-review', '06-review-10x16', cover),
+  'library': ('06-library', '05-library-4x3', landscape),
+  '04-forest-night': ('07-night', '07-night-10x16', cover),
+  'badges': ('08-badges', '08-badges-1x1', square),
+};
+
 class PreviewJournal extends Journal {
   late Uint8List sky;
   @override
@@ -20,6 +39,7 @@ void main() {
     addTearDown(t.view.reset);
     final key = GlobalKey();
     final book = PreviewJournal()
+      ..favorites = {0, 3, 5, 8}
       ..plots = [
         1,
         0,
@@ -107,17 +127,37 @@ void main() {
       }
     });
     await t.pumpWidget(RepaintBoundary(key: key, child: Haebolka(book)));
-    Future<void> save(String name) async {
+    Future<void> capture(String path, double scale) async {
       await t.pump();
       await t.pump(const Duration(milliseconds: 150));
       final area =
           key.currentContext!.findRenderObject() as RenderRepaintBoundary;
       await t.runAsync(() async {
-        final img = await area.toImage(pixelRatio: 2);
+        final img = await area.toImage(pixelRatio: scale);
         final data = await img.toByteData(format: ui.ImageByteFormat.png);
-        await File('build/$name.png').writeAsBytes(data!.buffer.asUint8List());
+        final file = File('$path.png');
+        await file.parent.create(recursive: true);
+        await file.writeAsBytes(data!.buffer.asUint8List());
         img.dispose();
       });
+    }
+
+    Future<void> save(String name) async {
+      if (!playShots) return capture('build/$name', 2);
+      final shot = shots[name];
+      if (shot == null) return;
+      for (final (folder, file, size, scale) in [
+        ('phone', shot.$1, phone, 1080 / phone.width),
+        ('foldable', shot.$2, shot.$3, shot.$3 == cover ? 2.5 : 2.0),
+        ('tablet-7', shot.$1, tablet7, 2.0),
+      ]) {
+        t.view.physicalSize = size;
+        await t.pumpAndSettle();
+        await capture('build/play/$folder/$file', scale);
+        await capture('build/thumbs/$folder/$file', 310 / size.width);
+      }
+      t.view.physicalSize = phone;
+      await t.pumpAndSettle();
     }
 
     Future<void> tap(String text) async {
@@ -138,15 +178,19 @@ void main() {
     Navigator.of(t.element(find.text('개발자 정보'))).pop();
     await t.pumpAndSettle();
     await tap('나의 숲');
+    if (playShots) await save('04-forest');
     await t.tap(find.text('조명'));
     await t.pumpAndSettle();
-    await save('04-forest');
+    if (!playShots) await save('04-forest');
     await t.tap(find.byTooltip('밤으로 보기'));
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip('숲 감상하기'));
-    await t.pumpAndSettle();
+    if (!playShots) {
+      await t.tap(find.byTooltip('숲 감상하기'));
+      await t.pumpAndSettle();
+    }
     await save('04-forest-night');
     await tap('챌린지');
+    if (playShots) await save('library');
     await tap('오늘의 하늘 한 컷');
     await save('03-mission');
     await tap('도전해볼까?');
@@ -188,5 +232,9 @@ void main() {
     await t.pump(const Duration(seconds: 3));
     await t.pumpAndSettle();
     await save('06-history');
+    if (playShots) {
+      await tap('업적');
+      await save('badges');
+    }
   });
 }

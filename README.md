@@ -9,6 +9,18 @@
 - [스토어 등록용 이미지와 한국어 설명](store-assets/)
 - Android에서 화면 확대를 조절해도 앱은 기기의 기본 배율로 표시합니다. 글자 크기와 상태 표시줄, 내비게이션 영역은 시스템 설정을 따릅니다.
 
+### Google Play 스크린샷
+
+각 ZIP에는 번호 순서대로 PNG 8장이 들어 있습니다. 실제 Flutter 화면에 예시 기록과 장식을 넣어 기기별 화면 크기로 렌더링했습니다.
+
+| 기기 | 크기 | 파일 |
+|---|---|---|
+| 휴대전화 | 1080×1920 | [미리보기](store-assets/screenshots/preview-phone.png) · [ZIP](store-assets/screenshots/HBG-phone.zip) |
+| 폴더블 | 1680×1680, 1920×1440, 1300×2080 | [미리보기](store-assets/screenshots/preview-foldable.png) · [ZIP](store-assets/screenshots/HBG-foldable.zip) |
+| 7인치 태블릿 | 1224×2176 | [미리보기](store-assets/screenshots/preview-tablet-7.png) · [ZIP](store-assets/screenshots/HBG-tablet-7.zip) |
+
+`flutter test --dart-define=PLAY_SHOTS=true tool/render_test.dart`를 실행하면 `build/play/`에 원본이, `build/thumbs/`에 축소본이 생성됩니다.
+
 ## Android 테스트 APK
 
 **[해볼까 1.1.1 (3) APK 다운로드](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.1.1.apk)** · [저장소에서 파일 보기](release/HBG-1.1.1.apk)
