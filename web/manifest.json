@@ -1,0 +1,35 @@
+{
+  "name": "해볼까 - 일상 랜덤 챌린지",
+  "short_name": "해볼까",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f7f9f8",
+  "theme_color": "#056849",
+  "description": "오늘의 랜덤 미션에 도전하고, 익숙한 하루에 새로운 재미를 더해 보세요.",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icons/Icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/Icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

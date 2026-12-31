@@ -1,0 +1,46 @@
+# 해볼까 · 일상 랜덤 챌린지
+
+## Android 테스트 APK
+
+**[해볼까 1.0.0 (1) APK 다운로드](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.0.0.apk)** · [저장소에서 파일 보기](release/HBG-1.0.0.apk)
+
+Android 7.0 이상에서 설치할 수 있는 67.5 MiB 범용 APK입니다. 테스트용 키로 서명했으며 Android APK 서명 v2 검증을 통과했습니다.
+
+휴대폰에서 APK를 열어 설치한 뒤 **오늘의 챌린지 뽑기**를 눌러 보세요. 홈 오른쪽 음표로 배경음악을 켜거나 끌 수 있습니다.
+
+<details>
+<summary>APK 파일 검증</summary>
+
+- 파일 크기 70,830,128바이트
+- SHA-256 `EB3D5BA5494CF4F163C4F6C0B0F4D0C086C87F555B26E2F9A71E808AE336899E`
+
+</details>
+
+Flutter로 만든 Android 및 웹 앱입니다. 버전은 1.0.0+1이고 Android 패키지 이름은 `com.deershop.hbg`입니다.
+
+## 로컬에서 사용하기
+
+웹 테스트가 필요하면 Windows에서 `run-web.cmd`를 실행한 뒤 [해볼까 열기](http://127.0.0.1:8731/)를 클릭합니다. Python 3이 필요합니다. 서버는 이 PC에서만 접속할 수 있습니다.
+
+- 홈의 음표로 배경음악을 켜거나 끕니다. 설정에서 효과음도 따로 조정합니다. 웹은 첫 터치나 클릭부터 음악을 재생합니다.
+- 홈에서 조건을 변경하거나 챌린지에서 검색합니다. 기본 조건은 30분 이내, 무료입니다. 기분은 선호도에만 반영됩니다. 미션은 개별 작성한 9개와 분야 12개 × 소재 10개 × 활동 10개로 구성됩니다.
+- 찜한 미션은 챌린지의 하트 필터에서 볼 수 있습니다. 도전은 한 번에 하나씩 진행하며 다른 미션을 시작하기 전에 교체 여부를 확인합니다.
+- 기록은 사진 한 장과 최대 500자 후기로 남깁니다. 둘 다 선택 사항입니다. 도전 기록에서 달력과 배지를 확인합니다.
+- 난이도에 따라 10·20·40·70 경험치와 도토리 5·10·15·25개가 지급됩니다. 숲은 50 경험치마다 1레벨씩 올라갑니다. 아이템을 선택하고 칸을 누르면 배치하거나 교체합니다. 비우기로 회수하면 도토리를 전액 돌려받습니다.
+- Android는 앱 내부, 웹은 브라우저별 IndexedDB에 기록을 보관합니다. 두 환경은 서로 동기화되지 않습니다. 브라우저의 주소나 프로필을 바꾸면 별도 기록으로 열립니다. 앱 삭제 또는 사이트 데이터 삭제 시 해당 기록이 사라집니다.
+
+## 개발 및 빌드
+
+```powershell
+flutter pub get
+flutter analyze
+flutter test
+flutter test --platform chrome test/browser_check.dart
+flutter build web --release --no-web-resources-cdn --pwa-strategy=none
+flutter build apk --release
+```
+
+Android 빌드는 JDK 17과 Android SDK 36을 사용합니다. 현재 Gradle의 release는 로컬 설치용 디버그 서명입니다. 마켓에 배포할 때는 전용 업로드 키와 AAB가 필요합니다.
+
+3차 디자인 시안은 `design/v3`에 있습니다. 음악과 효과음은 Sound로 제작했고 앱에는 WAV를 포함합니다. Pretendard 라이선스는 `assets/fonts/OFL-Pretendard.txt`에 있습니다.
+

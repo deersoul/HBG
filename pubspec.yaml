@@ -1,0 +1,45 @@
+name: hbg
+description: 해볼까 - 일상 랜덤 챌린지
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: ^3.8.1
+dependencies:
+  flutter:
+    sdk: flutter
+  audioplayers: 6.5.0
+  idb_shim: ^2.6.5
+  image_picker: ^1.1.2
+  path_provider: ^2.1.5
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/audio/
+    - assets/haebom.png
+    - assets/street.png
+    - assets/isle.png
+    - assets/gift.png
+    - assets/icon.png
+    - assets/pines.png
+    - assets/tent.png
+    - assets/fire.png
+    - assets/fonts/OFL-Pretendard.txt
+  fonts:
+    - family: Pretendard
+      fonts:
+        - asset: assets/fonts/Pretendard-Regular.otf
+        - asset: assets/fonts/Pretendard-Medium.otf
+          weight: 500
+        - asset: assets/fonts/Pretendard-SemiBold.otf
+          weight: 600
+        - asset: assets/fonts/Pretendard-Bold.otf
+          weight: 700
+
+
+
+
+
