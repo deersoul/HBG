@@ -1,0 +1,7 @@
+{
+  "name": "hbg-letter-push",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test send.test.cjs" },
+  "dependencies": { "google-auth-library": "11.4.1" }
+}

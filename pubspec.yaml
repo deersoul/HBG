@@ -1,7 +1,7 @@
 name: hbg
 description: 해볼까 - 일상 랜덤 챌린지
 publish_to: none
-version: 1.1.3+5
+version: 1.1.4+6
 environment:
   sdk: ^3.8.1
 dependencies:
@@ -20,6 +20,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/privacy-policy.txt
+    - assets/letters.txt
     - assets/audio/
     - assets/haebom.png
     - assets/developer-deer.png

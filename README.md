@@ -1,5 +1,24 @@
 # 해볼까 · 일상 랜덤 챌린지
 
+## Android 테스트 APK
+
+**[해볼까 1.1.4 (6) APK 다운로드](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.1.4.apk)** · [저장소에서 파일 보기](release/HBG-1.1.4.apk)
+
+**설정 → 해봄이의 편지 → 이 폰에 미리 보내기**를 누르고 알림을 허용해 보세요. 알림을 누르면 해볼까가 열립니다. **다른 편지 보기**로 해봄이가 쓴 짧은 응원과 위로 30개를 둘러볼 수 있어요.
+
+이 APK는 내 기기에서만 알림을 미리 볼 수 있습니다. 매일 저녁 8시(한국 시간) 발송은 꺼져 있습니다. [개발자용 Firebase 연결 및 발송 설정](docs/letters.md)
+
+Android 7.0 이상에서 설치할 수 있습니다. 기존 테스트 APK 1.1.1 위에 **업데이트**로 설치하세요. Google Play 설치본은 서명이 달라 설치가 거부될 수 있습니다. **앱을 삭제하면 기기에 저장된 기록이 사라집니다.**
+
+<details>
+<summary>APK 파일 검증</summary>
+
+- 테스트 키 서명 · APK Signature Scheme v2 검증 완료
+- 파일 크기 74,915,213바이트
+- SHA-256 `324B29971194F8E651ABF076EA81182628DC3C7A3A006A41FEEC583169CFA8A6`
+
+</details>
+
 ## Google Play용 1.1.3 (5)
 
 - 앱 ID `com.deershop.hbg` · Android API 24 이상 · 대상 API 36
@@ -20,24 +39,6 @@
 | 7인치 태블릿 | 1224×2176 | [미리보기](store-assets/screenshots/preview-tablet-7.png) · [ZIP](store-assets/screenshots/HBG-tablet-7.zip) |
 
 `flutter test --dart-define=PLAY_SHOTS=true tool/render_test.dart`를 실행하면 `build/play/`에 원본이, `build/thumbs/`에 축소본이 생성됩니다.
-
-## Android 테스트 APK
-
-**[해볼까 1.1.1 (3) APK 다운로드](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.1.1.apk)** · [저장소에서 파일 보기](release/HBG-1.1.1.apk)
-
-Android 7.0 이상에서 설치할 수 있는 70.9 MiB 범용 APK입니다. 테스트용 키로 서명했으며 Android APK 서명 v2 검증을 통과했습니다.
-
-기존 앱을 삭제하면 기록이 사라집니다. 이전 버전이 설치되어 있다면 새 APK를 열고 **업데이트**를 선택하세요. 처음 설치한 분은 홈에서 **오늘의 챌린지 뽑기**를 눌러 보세요.
-
-<details>
-<summary>APK 파일 검증</summary>
-
-- 파일 크기 74,352,179바이트
-- SHA-256 `FD3C9573C28FE32A39A5DF62B6FDEB4D68265D37ACD2BB2DEF9AE717B9E83D93`
-
-</details>
-
-위 테스트 APK는 이전 버전 1.1.1+3입니다. 마켓용 버전은 서명 키가 다르므로 기존 테스트 앱 위에 그대로 설치할 수 없습니다. 앱 삭제 전에 필요한 기록을 따로 보관하세요.
 
 ## 1.1.1에서 달라진 점
 

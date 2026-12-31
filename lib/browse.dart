@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'journal.dart';
+import 'letters.dart';
 import 'style.dart';
 import 'sound.dart';
 
@@ -331,7 +332,7 @@ class _FavoriteButtonState extends State<FavoriteButton> {
   }
 }
 
-const _appVersion = '해볼까  1.1.3';
+const _appVersion = '해볼까  1.1.4';
 const _blog = 'https://blog.naver.com/deersoul6662';
 
 Future<void> _openBlog(BuildContext context) async {
@@ -483,6 +484,13 @@ Future<void> settings(BuildContext context, Journal book) =>
                     value: book.effects,
                     onChanged: (v) => toggle(false, v),
                   ),
+                  if (!book.browser)
+                    ListTile(
+                      leading: const Icon(Icons.mail_outline_rounded),
+                      title: label('해봄이의 편지', 17),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => showLetters(ctx),
+                    ),
                   ListTile(
                     leading: const Icon(Icons.code_rounded),
                     title: label('개발자 정보', 17),

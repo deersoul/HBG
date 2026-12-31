@@ -1,0 +1,40 @@
+name: Haebom letters
+on:
+  schedule:
+    - cron: '0 11 * * *' # 20:00 KST
+  workflow_dispatch: {} # manual runs only validate
+permissions:
+  contents: read
+concurrency:
+  group: hbg-letters
+jobs:
+  letters:
+    if: >-
+      github.repository == 'deersoul/HBG' &&
+      github.ref == 'refs/heads/main' &&
+      github.run_attempt == '1' &&
+      vars.FIREBASE_PROJECT_ID != '' &&
+      (github.event_name == 'workflow_dispatch' || vars.HBG_LETTERS_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tool/letter_push/
+            /assets/letters.txt
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --prefix tool/letter_push --ignore-scripts --no-audit --no-fund
+      - run: npm test --prefix tool/letter_push
+      - name: Validate or send scheduled letter
+        env:
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          FIREBASE_FCM_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_FCM_SERVICE_ACCOUNT }}
+          HBG_LETTERS_ENABLED: ${{ vars.HBG_LETTERS_ENABLED }}
+          MODE: ${{ github.event_name == 'schedule' && '--scheduled' || '--validate-only' }}
+        run: node tool/letter_push/send.cjs "$MODE"

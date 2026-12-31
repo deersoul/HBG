@@ -7,6 +7,14 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+if (file("google-services.json").isFile) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
+dependencies {
+    implementation("com.google.firebase:firebase-messaging:26.0.3")
+}
+
 val signingInfo = rootProject.file("signing/keystore-info.txt")
 val upload = Properties().apply {
     if (signingInfo.isFile) {
