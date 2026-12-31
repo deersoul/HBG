@@ -1,6 +1,6 @@
 # 해봄이의 편지 설정 순서
 
-[테스트 APK 1.1.4](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.1.4.apk)에서 **설정 → 해봄이의 편지 → 이 폰에 미리 보내기**를 누르면 기기에 알림 한 통이 뜹니다. 눌러서 앱이 열리는지 확인하세요. 이 과정에는 Firebase 계정이 필요 없고 매일 받기도 켜지지 않습니다.
+[테스트 APK 1.1.4 빌드 7](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.1.4-7-firebase.apk)에는 Firebase 설정이 포함되어 있습니다. 푸시 테스트를 받으려면 **설정 → 해봄이의 편지 → 매일 저녁 8시에 받기**를 켜고 알림을 허용하세요. **이 폰에 미리 보내기**만 누르면 기기에 알림 한 통이 뜨고 구독은 켜지지 않습니다. 아래 단계는 개발자용입니다.
 
 ## 1. 해볼까 전용 Firebase 프로젝트 만들기
 
