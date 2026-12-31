@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'journal.dart';
 import 'style.dart';
 import 'sound.dart';
@@ -330,29 +331,64 @@ class _FavoriteButtonState extends State<FavoriteButton> {
   }
 }
 
-const _appVersion = '해볼까  1.1.0';
+const _appVersion = '해볼까  1.1.1';
+const _blog = 'https://blog.naver.com/deersoul6662';
+
+Future<void> _openBlog(BuildContext context) async {
+  try {
+    if (await launchUrl(
+      Uri.parse(_blog),
+      mode: LaunchMode.externalApplication,
+    )) {
+      return;
+    }
+  } catch (_) {
+    // The device may have no browser. Keep the address available to copy.
+  }
+  if (context.mounted) {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: label('블로그 주소를 복사해 주세요'),
+        content: const SelectableText(_blog),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('닫기'),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 Future<void> _developerInfo(BuildContext context) => showDialog<void>(
   context: context,
   builder: (ctx) => AlertDialog(
     scrollable: true,
-    title: title('개발자 정보', 21),
+    backgroundColor: panel,
+    contentPadding: const EdgeInsets.fromLTRB(16, 28, 16, 8),
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: art('icon', width: 72),
+          borderRadius: BorderRadius.circular(24),
+          child: art('developer-deer', width: 112),
         ),
-        gap(12),
-        label(_appVersion, 18, ink, FontWeight.bold),
-        gap(6),
-        label('개발자  deersoul', 15, sub),
-        gap(12),
-        const SelectableText(
-          'https://github.com/deersoul/HBG',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: green, fontSize: 14),
+        gap(16),
+        title('개발자 사슴', 22),
+        TextButton(
+          onPressed: () => _openBlog(ctx),
+          child: const Text(
+            _blog,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: green,
+              fontSize: 14,
+              decoration: TextDecoration.underline,
+              decorationColor: green,
+            ),
+          ),
         ),
       ],
     ),

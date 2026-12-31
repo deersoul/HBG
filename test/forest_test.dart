@@ -142,8 +142,21 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('개발자 정보'));
     await t.pumpAndSettle();
-    expect(find.text('개발자  deersoul'), findsOneWidget);
-    expect(find.text('https://github.com/deersoul/HBG'), findsOneWidget);
+    final dialog = find.byType(AlertDialog);
+    expect(find.text('개발자 사슴'), findsOneWidget);
+    expect(
+      find.image(const AssetImage('assets/developer-deer.png')),
+      findsOneWidget,
+    );
+    expect(
+      find.widgetWithText(TextButton, 'https://blog.naver.com/deersoul6662'),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: dialog, matching: find.textContaining('해볼까')),
+      findsNothing,
+    );
+    expect(find.textContaining('github.com'), findsNothing);
     await t.tap(find.text('닫기'));
     await t.pumpAndSettle();
     expect(find.text('배경음악'), findsOneWidget);

@@ -80,6 +80,7 @@ void main() {
       }
       for (final name in [
         "haebom",
+        "developer-deer",
         "street",
         "isle",
         "gift",
@@ -129,6 +130,13 @@ void main() {
     await save('01-intro');
     await t.pump(const Duration(seconds: 3));
     await save('02-home');
+    await t.tap(find.byTooltip('설정'));
+    await t.pumpAndSettle();
+    await tap('개발자 정보');
+    await save('developer-info');
+    await tap('닫기');
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
     await tap('나의 숲');
     await t.tap(find.text('조명'));
     await t.pumpAndSettle();

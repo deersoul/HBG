@@ -2,21 +2,25 @@
 
 ## Android 테스트 APK
 
-**[해볼까 1.1.0 (2) APK 다운로드](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.1.0.apk)** · [저장소에서 파일 보기](release/HBG-1.1.0.apk)
+**[해볼까 1.1.1 (3) APK 다운로드](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.1.1.apk)** · [저장소에서 파일 보기](release/HBG-1.1.1.apk)
 
-Android 7.0 이상에서 설치할 수 있는 70.5 MiB 범용 APK입니다. 테스트용 키로 서명했으며 Android APK 서명 v2 검증을 통과했습니다.
+Android 7.0 이상에서 설치할 수 있는 70.9 MiB 범용 APK입니다. 테스트용 키로 서명했으며 Android APK 서명 v2 검증을 통과했습니다.
 
-기존 앱을 삭제하면 기록이 사라집니다. 1.0.0이 설치되어 있다면 새 APK를 열고 **업데이트**를 선택하세요. 처음 설치한 분은 홈에서 **오늘의 챌린지 뽑기**를 눌러 보세요.
+기존 앱을 삭제하면 기록이 사라집니다. 이전 버전이 설치되어 있다면 새 APK를 열고 **업데이트**를 선택하세요. 처음 설치한 분은 홈에서 **오늘의 챌린지 뽑기**를 눌러 보세요.
 
 <details>
 <summary>APK 파일 검증</summary>
 
-- 파일 크기 73,893,675바이트
-- SHA-256 `52CAD8B55A064629CB268D8884500339A87EB2EAAE8F7F7AE925268D818C5F6B`
+- 파일 크기 74,352,179바이트
+- SHA-256 `FD3C9573C28FE32A39A5DF62B6FDEB4D68265D37ACD2BB2DEF9AE717B9E83D93`
 
 </details>
 
-Flutter로 만든 Android 및 웹 앱입니다. 버전은 1.1.0+2이고 Android 패키지 이름은 `com.deershop.hbg`입니다.
+Flutter로 만든 Android 및 웹 앱입니다. 버전은 1.1.1+3이고 Android 패키지 이름은 `com.deershop.hbg`입니다.
+
+## 1.1.1에서 달라진 점
+
+설정의 **개발자 정보**에는 사슴 이미지와 ‘개발자 사슴’, [블로그 주소](https://blog.naver.com/deersoul6662)만 표시합니다. 주소를 누르면 블로그가 열립니다.
 
 ## 1.1.0에서 달라진 점
 
