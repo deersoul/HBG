@@ -108,8 +108,24 @@ class Journal {
 
   List<Entry> entries = [];
   int? active;
-  List<int> plots = [1, 0, 0, 0, 0, 0, 0, 0, 0];
-  static const prices = [0, 5, 10, 15];
+  static const side = 5;
+  static const plotCount = side * side;
+  List<int> plots = List.filled(plotCount, 0)..[6] = 1;
+  // Item IDs are persisted in plots. Keep the original four in order.
+  static const prices = [0, 5, 10, 15, 12, 10, 5, 8, 15, 5, 10, 12, 5];
+  static List<int> _readPlots(List<dynamic> saved) {
+    // The old 3x3 diamond was saved back-to-front, left-to-right.
+    // New indices are row-major along the two diagonal axes.
+    const legacySlots = [6, 11, 7, 16, 12, 8, 17, 13, 18];
+    final result = List<int>.filled(plotCount, 0);
+    for (final (i, id) in saved.take(plotCount).indexed) {
+      if (id is int && id >= 0 && id < prices.length) {
+        result[saved.length == 9 ? legacySlots[i] : i] = id;
+      }
+    }
+    return result;
+  }
+
   int get balance =>
       5 +
       entries.fold<int>(0, (s, e) => s + e.mission.nuts) -
@@ -202,7 +218,7 @@ class Journal {
     effects = data['effects'] ?? true;
     if (data['prefs'] != null) prefs = Preferences.from(data['prefs']);
     active = data['active'];
-    if (data['plots'] != null) plots = List<int>.from(data['plots']);
+    if (data['plots'] != null) plots = _readPlots(data['plots']);
     entries = [for (final value in data['entries']) Entry.fromJson(value)];
   }
 

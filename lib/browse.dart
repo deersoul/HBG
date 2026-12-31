@@ -330,10 +330,47 @@ class _FavoriteButtonState extends State<FavoriteButton> {
   }
 }
 
+const _appVersion = '해볼까  1.1.0';
+
+Future<void> _developerInfo(BuildContext context) => showDialog<void>(
+  context: context,
+  builder: (ctx) => AlertDialog(
+    scrollable: true,
+    title: title('개발자 정보', 21),
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: art('icon', width: 72),
+        ),
+        gap(12),
+        label(_appVersion, 18, ink, FontWeight.bold),
+        gap(6),
+        label('개발자  deersoul', 15, sub),
+        gap(12),
+        const SelectableText(
+          'https://github.com/deersoul/HBG',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: green, fontSize: 14),
+        ),
+      ],
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(ctx),
+        child: label('닫기', 16, green),
+      ),
+    ],
+  ),
+);
+
 Future<void> settings(BuildContext context, Journal book) =>
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, update) {
           Future<void> toggle(bool music, bool value) async {
@@ -373,9 +410,15 @@ Future<void> settings(BuildContext context, Journal book) =>
                     value: book.effects,
                     onChanged: (v) => toggle(false, v),
                   ),
+                  ListTile(
+                    leading: const Icon(Icons.code_rounded),
+                    title: label('개발자 정보', 17),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => _developerInfo(ctx),
+                  ),
                   const Divider(color: line),
                   gap(14),
-                  label('해볼까  1.0.0', 16),
+                  label(_appVersion, 16),
                   gap(5),
                   label(
                     book.browser

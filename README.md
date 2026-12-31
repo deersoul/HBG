@@ -2,21 +2,31 @@
 
 ## Android 테스트 APK
 
-**[해볼까 1.0.0 (1) APK 다운로드](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.0.0.apk)** · [저장소에서 파일 보기](release/HBG-1.0.0.apk)
+**[해볼까 1.1.0 (2) APK 다운로드](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.1.0.apk)** · [저장소에서 파일 보기](release/HBG-1.1.0.apk)
 
-Android 7.0 이상에서 설치할 수 있는 67.5 MiB 범용 APK입니다. 테스트용 키로 서명했으며 Android APK 서명 v2 검증을 통과했습니다.
+Android 7.0 이상에서 설치할 수 있는 70.5 MiB 범용 APK입니다. 테스트용 키로 서명했으며 Android APK 서명 v2 검증을 통과했습니다.
 
-휴대폰에서 APK를 열어 설치한 뒤 **오늘의 챌린지 뽑기**를 눌러 보세요. 홈 오른쪽 음표로 배경음악을 켜거나 끌 수 있습니다.
+기존 앱을 삭제하면 기록이 사라집니다. 1.0.0이 설치되어 있다면 새 APK를 열고 **업데이트**를 선택하세요. 처음 설치한 분은 홈에서 **오늘의 챌린지 뽑기**를 눌러 보세요.
 
 <details>
 <summary>APK 파일 검증</summary>
 
-- 파일 크기 70,830,128바이트
-- SHA-256 `EB3D5BA5494CF4F163C4F6C0B0F4D0C086C87F555B26E2F9A71E808AE336899E`
+- 파일 크기 73,893,675바이트
+- SHA-256 `52CAD8B55A064629CB268D8884500339A87EB2EAAE8F7F7AE925268D818C5F6B`
 
 </details>
 
-Flutter로 만든 Android 및 웹 앱입니다. 버전은 1.0.0+1이고 Android 패키지 이름은 `com.deershop.hbg`입니다.
+Flutter로 만든 Android 및 웹 앱입니다. 버전은 1.1.0+2이고 Android 패키지 이름은 `com.deershop.hbg`입니다.
+
+## 1.1.0에서 달라진 점
+
+- 나의 숲이 **5×5, 총 25칸**으로 넓어졌습니다. 이전 9칸의 장식은 가운데로 옮겨지고 도토리 잔액은 유지됩니다.
+- 숲 레벨 3부터 해봄이가 호숫가 데크에 나타납니다. 장식 칸은 차지하지 않습니다.
+- 나무·꽃, 캠핑·소품, 조명에서 총 12가지 장식을 고를 수 있습니다. 가로등, 전구 가랜드, 랜턴을 놓고 달 버튼을 눌러 밤 풍경을 확인해 보세요.
+- 눈 모양 버튼을 누르면 격자와 편집 도구가 숨겨집니다. 연필 버튼으로 꾸미기를 다시 시작할 수 있습니다.
+- 홈의 설정에서 **개발자 정보**를 확인할 수 있습니다.
+
+<img src="design/forest-1.1.png" width="310" alt="숲에 조명 배치하기"> <img src="design/forest-night-1.1.png" width="310" alt="밤의 숲 감상하기">
 
 ## 로컬에서 사용하기
 

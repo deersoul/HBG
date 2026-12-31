@@ -8,8 +8,9 @@ import 'package:hbg/journal.dart';
 import 'package:hbg/main.dart';
 
 class PreviewJournal extends Journal {
+  late Uint8List sky;
   @override
-  File photo(String name) => File('design/$name');
+  Future<Uint8List> bytes(String name) async => sky;
 }
 
 void main() {
@@ -18,8 +19,35 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final key = GlobalKey();
-    final book = PreviewJournal()..plots = [1, 2, 1, 1, 3, 0, 0, 2, 0];
-    for (int i = 0; i < 12; i++) {
+    final book = PreviewJournal()
+      ..plots = [
+        1,
+        0,
+        5,
+        1,
+        4,
+        4,
+        2,
+        11,
+        0,
+        6,
+        1,
+        0,
+        3,
+        7,
+        10,
+        9,
+        7,
+        0,
+        6,
+        0,
+        6,
+        12,
+        8,
+        0,
+        9,
+      ];
+    for (int i = 0; i < 20; i++) {
       book.entries.add(
         Entry(
           (i + 1) % missions.length,
@@ -59,6 +87,7 @@ void main() {
         "pines",
         "tent",
         "fire",
+        "woodland",
       ]) {
         final data = await File('assets/$name.png').readAsBytes();
         final codec = await ui.instantiateImageCodec(data);
@@ -83,11 +112,9 @@ void main() {
       final area =
           key.currentContext!.findRenderObject() as RenderRepaintBoundary;
       await t.runAsync(() async {
-        final img = await area.toImage(pixelRatio: 3);
+        final img = await area.toImage(pixelRatio: 2);
         final data = await img.toByteData(format: ui.ImageByteFormat.png);
-        await File(
-          'design/v3/$name.png',
-        ).writeAsBytes(data!.buffer.asUint8List());
+        await File('build/$name.png').writeAsBytes(data!.buffer.asUint8List());
         img.dispose();
       });
     }
@@ -103,7 +130,14 @@ void main() {
     await t.pump(const Duration(seconds: 3));
     await save('02-home');
     await tap('나의 숲');
+    await t.tap(find.text('조명'));
+    await t.pumpAndSettle();
     await save('04-forest');
+    await t.tap(find.byTooltip('밤으로 보기'));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('숲 감상하기'));
+    await t.pumpAndSettle();
+    await save('04-forest-night');
     await tap('챌린지');
     await tap('오늘의 하늘 한 컷');
     await save('03-mission');
@@ -127,12 +161,10 @@ void main() {
     );
     await t.runAsync(() async {
       final data = await File('design/sky.png').readAsBytes();
+      book.sky = data;
       final codec = await ui.instantiateImageCodec(data, targetWidth: 1080);
       final frame = await codec.getNextFrame();
-      final provider = ResizeImage(
-        FileImage(File('design/sky.png')),
-        width: 1080,
-      );
+      final provider = ResizeImage(MemoryImage(data), width: 1080);
       final k = await provider.obtainKey(ImageConfiguration.empty);
       PaintingBinding.instance.imageCache.putIfAbsent(
         k,
