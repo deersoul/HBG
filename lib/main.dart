@@ -176,9 +176,9 @@ class _DashboardState extends State<Dashboard> {
                       children: [
                         brand(b.maxHeight < 520 ? 32 : 55),
                         gap(b.maxHeight * .024),
-                        label('오늘의 랜덤 미션에 도전하고,', 17, ink),
+                        label('오늘은 평소와 조금 다르게,', 17, ink),
                         gap(3),
-                        label('익숙한 하루에 새로운 재미를 더해 보세요.', 16, sub),
+                        label('가벼운 랜덤 미션으로 잠깐 쉬어 가요.', 16, sub),
                       ],
                     ),
                   ),
@@ -331,18 +331,22 @@ class _DashboardState extends State<Dashboard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.local_fire_department_rounded,
-                      color: orange,
-                      size: 19,
-                    ),
-                    gap(5),
-                    label('${book.streak}일 연속', 14, orange),
-                    gap(12),
-                    label('·   총 $count개 완료', 14, sub),
-                  ],
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.eco_outlined, color: green, size: 19),
+                      gap(5),
+                      label(
+                        count == 0 ? '가볍게 한 걸음' : '작은 도전 $count개 완료',
+                        14,
+                        green,
+                      ),
+                      gap(8),
+                      label('·   나의 숲 Lv. ${book.level}', 14, sub),
+                    ],
+                  ),
                 ),
                 gap(11),
                 title(
@@ -354,15 +358,15 @@ class _DashboardState extends State<Dashboard> {
                 gap(9),
                 label(
                   book.active == null
-                      ? '지금 할 수 있는 랜덤 미션을 추천해 드려요.'
-                      : '진행 중인 미션이에요. 마친 뒤 기록을 남겨 보세요.',
+                      ? '마음이 가는 미션 하나만 골라 보세요.'
+                      : '천천히 해도 좋아요. 기록은 남기고 싶을 때만.',
                   16,
                   sub,
                   FontWeight.w500,
                 ),
                 gap(24),
                 action(
-                  book.active == null ? '오늘의 챌린지 뽑기' : '이어서 도전하기',
+                  book.active == null ? '오늘의 미션 뽑기' : '이어서 도전하기',
                   book.active == null
                       ? Icons.shuffle_rounded
                       : Icons.play_arrow_rounded,
@@ -513,7 +517,7 @@ class _ChallengeState extends State<Challenge> {
         child: Column(
           children: [
             bar(
-              active ? '진행 중인 도전' : '오늘의 챌린지',
+              active ? '진행 중인 도전' : '오늘의 미션',
               right: FavoriteButton(book, id),
               back: () => Navigator.pop(context),
             ),
@@ -617,7 +621,7 @@ class _ChallengeState extends State<Challenge> {
                                   crossAxisAlignment: WrapCrossAlignment.center,
                                   alignment: WrapAlignment.center,
                                   children: [
-                                    label('성공 보상', 14, sub),
+                                    label('완료하면', 14, sub),
                                     label(
                                       '+${m.xp} EXP',
                                       16,
@@ -632,7 +636,7 @@ class _ChallengeState extends State<Challenge> {
                           ),
                           gap(18),
                           action(
-                            active ? '완료하고 기록 남기기' : '도전해볼까?',
+                            active ? '미션 마무리하기' : '도전해볼까?',
                             active
                                 ? Icons.check_circle_outline_rounded
                                 : Icons.flag_rounded,

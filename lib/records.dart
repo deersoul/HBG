@@ -116,7 +116,7 @@ class _ReviewState extends State<Review> {
         child: Column(
           children: [
             bar(
-              '도전 기록 남기기',
+              '오늘의 순간',
               back: () {
                 if (!busy) Navigator.pop(context);
               },
@@ -219,7 +219,7 @@ class _ReviewState extends State<Review> {
                         maxLength: 500,
                         style: const TextStyle(fontSize: 16, height: 1.55),
                         decoration: InputDecoration(
-                          hintText: '오늘 도전해 보니 어땠나요?',
+                          hintText: '오늘 기억하고 싶은 순간이 있나요?',
                           hintStyle: const TextStyle(color: sub),
                           filled: true,
                           fillColor: panel,
@@ -234,7 +234,7 @@ class _ReviewState extends State<Review> {
                         ),
                       ),
                       gap(6),
-                      Center(child: label('사진과 후기는 원하는 만큼만 남겨도 돼요.', 14, sub)),
+                      Center(child: label('사진과 후기를 건너뛰어도 보상은 같아요.', 14, sub)),
                       gap(14),
                       action(
                         '완료하고 보상 받기',

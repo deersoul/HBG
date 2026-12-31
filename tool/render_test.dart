@@ -150,7 +150,7 @@ void main() {
     await tap('오늘의 하늘 한 컷');
     await save('03-mission');
     await tap('도전해볼까?');
-    await tap('완료하고 기록 남기기');
+    await tap('미션 마무리하기');
     await t.enterText(
       find.byType(TextField),
       '퇴근길에 올려다본 하늘이 복숭아빛이었다.\n내일은 같은 자리에서 한 장 더 찍어 봐야지.',

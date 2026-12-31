@@ -7,6 +7,94 @@ import 'package:hbg/main.dart';
 
 void main() {
   test(
+    'first draw prefers a short start without overriding explicit filters',
+    () {
+      final book = Journal();
+      expect(missions[book.draw()].minutes, lessThanOrEqualTo(5));
+      expect(book.prefs.minutes, noTimeLimit);
+      expect(
+        book.options(book.prefs).any((i) => missions[i].minutes > 30),
+        isTrue,
+      );
+      final special = Journal()..prefs.level = 3;
+      expect(missions[special.draw()].level, 3);
+    },
+  );
+
+  test('skipping a photo and review gives the same rewards', () async {
+    final plain = Journal();
+    final note = Journal();
+    await plain.start(0);
+    await note.start(0);
+    await plain.finish('', null);
+    await note.finish('한 번 올려다본 하늘', null);
+    expect(plain.balance, note.balance);
+    expect(plain.xp, note.xp);
+    expect(plain.xp, greaterThan(0));
+    expect(plain.balance, greaterThan(0));
+    expect(awards(plain).first.earned, isTrue);
+  });
+  test(
+    'unlimited time skips only duration and preserves older settings',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('hbg-time-');
+      addTearDown(() => dir.delete(recursive: true));
+      final book = Journal(dir);
+      expect(book.prefs.minutes, noTimeLimit);
+      expect(
+        book.options(book.prefs).length,
+        missions.where((m) => m.cost == 0).length,
+      );
+      expect(
+        book.prefs.matches(const Mission('긴 도전', '탐험', '', 900, true)),
+        isTrue,
+      );
+      book.prefs.minutes = 30;
+      await book.save();
+      final next = Journal(dir);
+      await next.load();
+      expect(next.prefs.minutes, 30);
+      expect(
+        next.options(next.prefs).every((i) => missions[i].minutes <= 30),
+        isTrue,
+      );
+      next.prefs.minutes = noTimeLimit;
+      await next.save();
+      await book.load();
+      expect(book.prefs.minutes, noTimeLimit);
+      expect(book.prefs.summary, contains('시간 제한 없음'));
+    },
+  );
+
+  testWidgets('time filter can be selected, removed and reset', (t) async {
+    t.view.physicalSize = const Size(360, 740);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final book = Journal();
+    await t.pumpWidget(Haebolka(book));
+    await t.pump(const Duration(seconds: 3));
+    Future<void> tap(Finder f) async {
+      await t.tap(f);
+      await t.pumpAndSettle();
+    }
+
+    final apply = find.textContaining('개 미션에 적용하기');
+    await tap(find.text(book.prefs.summary));
+    await tap(find.text('5분'));
+    await tap(apply);
+    expect(book.prefs.minutes, 5);
+    await tap(find.text(book.prefs.summary));
+    await tap(find.text('시간 제한 없음'));
+    await tap(apply);
+    expect(book.prefs.minutes, noTimeLimit);
+    await tap(find.text(book.prefs.summary));
+    await tap(find.text('30분'));
+    await tap(find.text('초기화'));
+    await tap(apply);
+    expect(book.prefs.minutes, noTimeLimit);
+  });
+
+  test(
     'catalog has 12 categories, 1209 unique titles and concrete prompts',
     () {
       expect(groups.length, 12);

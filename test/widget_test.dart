@@ -18,7 +18,7 @@ void main() {
     );
     await t.pumpWidget(Haebolka(Journal()));
     await t.pump(const Duration(milliseconds: 1999));
-    expect(find.text('오늘의 랜덤 미션에 도전하고,'), findsOneWidget);
+    expect(find.text('오늘은 평소와 조금 다르게,'), findsOneWidget);
     await t.pump(const Duration(milliseconds: 1));
     expect(find.text('오늘은 뭐 해볼까?'), findsOneWidget);
     await t.tap(find.text('나의 숲'));
@@ -100,9 +100,9 @@ void main() {
       await t.pumpAndSettle();
     }
 
-    await tap('오늘의 챌린지 뽑기');
+    await tap('오늘의 미션 뽑기');
     await tap('도전해볼까?');
-    await tap('완료하고 기록 남기기');
+    await tap('미션 마무리하기');
     await t.enterText(find.byType(TextField), '처음 해 봤어요!');
     await tap('완료하고 보상 받기');
     await tap('처음 해 봤어요!');

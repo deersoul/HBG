@@ -89,6 +89,19 @@ class History extends StatelessWidget {
                   padding: const EdgeInsets.all(18),
                   children: [
                     label(
+                      '지금까지 ${book.entries.length}번 도전했어요',
+                      18,
+                      ink,
+                      FontWeight.bold,
+                    ),
+                    gap(4),
+                    label(
+                      '지금 ${book.streak}일 연속  ·  최고 ${book.bestStreak}일 연속',
+                      14,
+                      sub,
+                    ),
+                    gap(18),
+                    label(
                       '획득한 배지   ${medals.where((a) => a.earned).length} / ${medals.length}',
                       18,
                     ),

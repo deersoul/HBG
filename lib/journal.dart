@@ -11,10 +11,15 @@ import 'catalog.dart';
 export 'catalog.dart';
 
 class Preferences {
-  int minutes = 30, budget = 0, place = 0, company = 0, mood = 0, level = -1;
+  int minutes = noTimeLimit,
+      budget = 0,
+      place = 0,
+      company = 0,
+      mood = 0,
+      level = -1;
   Set<String> categories = {};
   bool matches(Mission m) =>
-      m.minutes <= minutes &&
+      (minutes == noTimeLimit || m.minutes <= minutes) &&
       m.cost <= budget &&
       m.allowsPlace(place) &&
       m.allowsCompany(company) &&
@@ -31,7 +36,7 @@ class Preferences {
   };
   Preferences();
   Preferences.from(Map data) {
-    minutes = data['minutes'];
+    minutes = data['minutes'] ?? noTimeLimit;
     budget = data['budget'];
     place = data['place'];
     company = data['company'];
@@ -146,6 +151,14 @@ class Journal {
   int draw([int? previous]) {
     var pool = options(prefs);
     if (pool.isEmpty) throw StateError('조건에 맞는 미션이 없어요.');
+    // Offer an easy first step, then keep the full range for every reroll.
+    if (prefs.minutes == noTimeLimit &&
+        entries.isEmpty &&
+        recent.isEmpty &&
+        previous == null) {
+      final short = pool.where((i) => missions[i].minutes <= 5).toList();
+      if (short.isNotEmpty) pool = short;
+    }
     final history = [
       if (previous != null) previous,
       ...recent.take(12),
