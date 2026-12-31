@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'journal.dart';
 import 'letters.dart';
+import 'mailbox.dart';
 import 'style.dart';
 import 'records.dart';
 import 'history.dart';
@@ -285,7 +286,7 @@ class _DashboardState extends State<Dashboard> {
 
   Widget home() => LayoutBuilder(
     builder: (context, b) {
-      final h = (b.maxHeight - 394).clamp(
+      final h = (b.maxHeight - 423).clamp(
         160.0,
         (b.maxWidth * .8).clamp(160.0, 480.0),
       );
@@ -368,37 +369,89 @@ class _DashboardState extends State<Dashboard> {
                   sub,
                   FontWeight.w500,
                 ),
-                gap(24),
-                action(
-                  book.active == null ? '오늘의 미션 뽑기' : '이어서 도전하기',
-                  book.active == null
-                      ? Icons.shuffle_rounded
-                      : Icons.play_arrow_rounded,
-                  () => open(),
-                ),
-                gap(15),
+                gap(16),
                 if (book.active == null)
-                  InkWell(
-                    onTap: filters,
-                    child: paper(
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.tune_rounded,
-                            color: green,
-                            size: 21,
+                  paper(
+                    Column(
+                      children: [
+                        InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: filters,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(7, 7, 4, 14),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.tune_rounded,
+                                  color: green,
+                                  size: 21,
+                                ),
+                                gap(9),
+                                Expanded(child: label(book.prefs.summary, 15)),
+                                gap(4),
+                                label('변경', 13, green),
+                                const Icon(
+                                  Icons.chevron_right_rounded,
+                                  color: green,
+                                  size: 19,
+                                ),
+                              ],
+                            ),
                           ),
-                          gap(10),
-                          Expanded(child: label(book.prefs.summary, 15)),
-                          const Icon(Icons.chevron_right_rounded, color: sub),
-                        ],
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 17,
-                      ),
+                        ),
+                        action(
+                          '오늘의 미션 뽑기',
+                          Icons.shuffle_rounded,
+                          () => open(),
+                        ),
+                      ],
                     ),
-                  ),
+                    padding: const EdgeInsets.all(10),
+                    radius: 20,
+                  )
+                else
+                  action('이어서 도전하기', Icons.play_arrow_rounded, () => open()),
+                gap(9),
+                LayoutBuilder(
+                  builder: (ctx, box) {
+                    final narrow =
+                        box.maxWidth < 270 ||
+                        MediaQuery.textScalerOf(ctx).scale(15) > 17;
+                    final shortcuts = [
+                      TextButton.icon(
+                        onPressed: () => open(id: book.drawRest()),
+                        icon: const Icon(Icons.local_cafe_outlined, size: 20),
+                        label: label('오늘은 쉬어가기', 15, green),
+                      ),
+                      TextButton.icon(
+                        onPressed: () {
+                          exitTimer?.cancel();
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => Mailbox(book)),
+                          );
+                        },
+                        icon: const Icon(Icons.mail_outline_rounded, size: 20),
+                        label: label('해봄이의 우체통', 15, green),
+                      ),
+                    ];
+                    if (narrow) {
+                      return Center(
+                        child: Wrap(
+                          alignment: WrapAlignment.center,
+                          children: shortcuts,
+                        ),
+                      );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(child: shortcuts.first),
+                        Container(width: 1, height: 16, color: line),
+                        Expanded(child: shortcuts.last),
+                      ],
+                    );
+                  },
+                ),
               ],
             ),
           ),
@@ -453,6 +506,13 @@ class _ChallengeState extends State<Challenge> {
   }
 
   void reroll() {
+    if (missions[id].rest) {
+      setState(() {
+        id = book.drawRest(id);
+        animation++;
+      });
+      return;
+    }
     if (book.options(book.prefs).length == 1 &&
         book.prefs.matches(missions[id])) {
       message(context, '현재 조건에 맞는 미션이 하나예요. 홈에서 조건을 넓혀 보세요.');
@@ -468,10 +528,12 @@ class _ChallengeState extends State<Challenge> {
   bool busy = false;
   Future<void> proceed() async {
     if (busy) return;
-    if (book.active == id) {
+    if (book.active == id || missions[id].rest) {
       final done = await Navigator.push<bool>(
         context,
-        MaterialPageRoute(builder: (_) => Review(book)),
+        MaterialPageRoute(
+          builder: (_) => Review(book, restId: missions[id].rest ? id : null),
+        ),
       );
       if (mounted && done == true) Navigator.pop(context, true);
       return;
@@ -521,7 +583,11 @@ class _ChallengeState extends State<Challenge> {
         child: Column(
           children: [
             bar(
-              active ? '진행 중인 도전' : '오늘의 미션',
+              m.rest
+                  ? '오늘은 쉬어가기'
+                  : active
+                  ? '진행 중인 도전'
+                  : '오늘의 미션',
               right: FavoriteButton(book, id),
               back: () => Navigator.pop(context),
             ),
@@ -552,13 +618,17 @@ class _ChallengeState extends State<Challenge> {
                                 padding: const EdgeInsets.symmetric(
                                   vertical: 10,
                                 ),
-                                child: art(
-                                  'gift',
-                                  height: (b.maxHeight - 460).clamp(
-                                    140.0,
-                                    255.0,
-                                  ),
-                                ),
+                                child: m.rest
+                                    ? deer(
+                                        (b.maxHeight - 455).clamp(130.0, 206.0),
+                                      )
+                                    : art(
+                                        'gift',
+                                        height: (b.maxHeight - 460).clamp(
+                                          140.0,
+                                          255.0,
+                                        ),
+                                      ),
                               ),
                             ),
                           ),
@@ -584,7 +654,8 @@ class _ChallengeState extends State<Challenge> {
                                 gap(9),
                                 Text(
                                   m.detail +
-                                      (widget.initial == null &&
+                                      (!m.rest &&
+                                              widget.initial == null &&
                                               book.prefs.company > 1
                                           ? '\n${companyTips[book.prefs.company]}'
                                           : ''),
@@ -606,7 +677,11 @@ class _ChallengeState extends State<Challenge> {
                                       color: sub,
                                     ),
                                     gap(5),
-                                    label(durationText(m.minutes)),
+                                    label(
+                                      m.rest
+                                          ? '약 ${m.minutes}분'
+                                          : durationText(m.minutes),
+                                    ),
                                     gap(24),
                                     const Icon(
                                       Icons.savings_outlined,
@@ -640,8 +715,12 @@ class _ChallengeState extends State<Challenge> {
                           ),
                           gap(18),
                           action(
-                            active ? '미션 마무리하기' : '도전해볼까?',
-                            active
+                            m.rest
+                                ? '쉬었어요'
+                                : active
+                                ? '미션 마무리하기'
+                                : '도전해볼까?',
+                            active || m.rest
                                 ? Icons.check_circle_outline_rounded
                                 : Icons.flag_rounded,
                             busy ? null : proceed,
@@ -659,11 +738,23 @@ class _ChallengeState extends State<Challenge> {
                                   : Icons.refresh_rounded,
                             ),
                             label: label(
-                              active ? '이전 화면으로' : '다시 뽑기',
+                              m.rest
+                                  ? '다른 휴식 보기'
+                                  : active
+                                  ? '이전 화면으로'
+                                  : '다시 뽑기',
                               16,
                               green,
                             ),
                           ),
+                          if (m.rest)
+                            label(
+                              book.active == null
+                                  ? '쉬어가기도 오늘의 미션으로 기록돼요.'
+                                  : '진행 중인 도전은 그대로 이어갈 수 있어요.',
+                              14,
+                              sub,
+                            ),
                         ],
                       ),
                     ),

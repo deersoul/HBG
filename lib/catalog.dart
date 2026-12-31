@@ -50,6 +50,7 @@ class Mission {
   final String title, group, detail;
   final int minutes, level, cost, variant, subject;
   final bool outside;
+  final bool rest;
   const Mission(
     this.title,
     this.group,
@@ -60,6 +61,7 @@ class Mission {
     this.cost = 0,
     this.variant = -1,
     this.subject = -1,
+    this.rest = false,
   });
   int get xp => const [10, 20, 40, 70][level];
   int get nuts => const [5, 10, 15, 25][level];
@@ -348,4 +350,24 @@ final missions = <Mission>[
     true,
   ),
   ..._generate(),
+  // Stored IDs are list indices. Append new rests without reordering old ones.
+  for (final (title, detail, minutes) in const [
+    ('물 한 모금의 여유', '물을 천천히 한 모금 마셔 봐요.\n목을 지나는 온기나 시원함을 느껴 보세요.', 1),
+    ('창밖을 보는 30초', '잠깐 먼 곳으로 시선을 옮겨 봐요.\n가장 멀리 보이는 건 무엇인가요?', 1),
+    ('어깨에 내려앉은 하루', '어깨에 힘이 들어가 있나요?\n편한 자세로 앉아 살며시 힘을 풀어 봐요.', 1),
+    ('나에게 건네는 안부', '친구에게 말하듯 나에게도 들려주세요.\n“오늘 여기까지 오느라 애썼어.”', 1),
+    ('손끝에 온기 더하기', '두 손을 가볍게 비빈 뒤 포개 보세요.\n손바닥에 남은 온기를 잠시 느껴 봐요.', 1),
+    ('잠깐, 화면 밖으로', '휴대폰을 뒤집어 놓고 쉬어 봐요.\n다시 들고 싶을 때 돌아오면 돼요.', 2),
+    ('내 곁의 작은 소리', '지금 있는 곳에서 귀를 기울여 봐요.\n가장 작은 소리 하나를 가만히 들어요.', 1),
+    ('한 소절의 휴가', '좋아하는 노래의 한 소절을\n마음속으로 느긋하게 흥얼거려 봐요.', 1),
+    ('편안한 자리 찾기', '등을 기대거나 다리를 편하게 놓아 봐요.\n지금 가장 편한 자세로 잠시 머물러요.', 2),
+    ('부드러운 감촉 하나', '옷소매나 쿠션을 살짝 만져 봐요.\n손끝에 닿는 감촉에만 잠시 집중해요.', 1),
+    ('오늘은 여기까지', '내일로 미뤄도 될 일 하나를 떠올려 봐요.\n오늘은 그만큼 쉬어도 좋아요.', 1),
+    ('눈에 담는 초록', '가까운 곳에서 초록빛 하나를 찾아봐요.\n잠깐 바라보기만 해도 충분해요.', 1),
+    ('내 마음의 일기예보', '지금 마음을 날씨로 표현하면 어떨까요?\n맑아도 흐려도 그대로 두어 봐요.', 1),
+    ('좋아하는 향기', '차나 비누, 갓 마른 옷처럼\n내가 좋아하는 향을 가만히 떠올려요.', 1),
+    ('발끝까지 편하게', '발이 바닥에 닿는 느낌을 살펴봐요.\n발가락을 꼼지락거린 뒤 편하게 쉬어요.', 1),
+    ('느긋한 한 곡', '편안한 노래를 한 곡 들어 봐요.\n다 듣지 않고 도중에 멈춰도 좋아요.', 3),
+  ])
+    Mission(title, '힐링', detail, minutes, false, rest: true),
 ];

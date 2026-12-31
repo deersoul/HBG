@@ -85,6 +85,19 @@ class Journal {
   Journal.browser() : browser = true, dir = null;
   Preferences prefs = Preferences();
   Set<int> favorites = {};
+  Map<String, String> savedLetters = {};
+  Future<void> toggleLetter(String date, String body) => _enqueue(() async {
+    final next = Map.of(savedLetters);
+    if (next.remove(date) == null) next[date] = body;
+    final previous = savedLetters;
+    savedLetters = next;
+    try {
+      await _write(active, entries);
+    } catch (_) {
+      savedLetters = previous;
+      rethrow;
+    }
+  });
   List<int> recent = [];
   bool music = true, effects = true;
   int get xp => entries.fold(0, (s, e) => s + e.mission.xp);
@@ -144,9 +157,30 @@ class Journal {
   });
 
   final _random = Random();
+  final List<int> _rests = [];
+  int? _lastRest;
+  int drawRest([int? previous]) {
+    final last = previous ?? _lastRest;
+    if (_rests.isEmpty) {
+      _rests.addAll([
+        for (final (i, m) in missions.indexed)
+          if (m.rest) i,
+      ]);
+      _rests.shuffle(_random);
+    }
+    if (_rests.last == last) {
+      if (_rests.length == 1) {
+        _rests.clear();
+        return drawRest(last);
+      }
+      _rests.insert(0, _rests.removeLast());
+    }
+    return _lastRest = _rests.removeLast();
+  }
+
   List<int> options(Preferences p) => [
     for (final (i, m) in missions.indexed)
-      if (p.matches(m)) i,
+      if (!m.rest && p.matches(m)) i,
   ];
   int draw([int? previous]) {
     var pool = options(prefs);
@@ -226,6 +260,7 @@ class Journal {
     if (raw == null) return;
     final data = jsonDecode(raw);
     favorites = Set<int>.from(data['favorites'] ?? []);
+    savedLetters = Map<String, String>.from(data['savedLetters'] ?? {});
     recent = List<int>.from(data['recent'] ?? []);
     music = data['music'] ?? true;
     effects = data['effects'] ?? true;
@@ -246,6 +281,7 @@ class Journal {
       'plots': layout ?? plots,
       'prefs': prefs,
       'favorites': favorites.toList(),
+      'savedLetters': savedLetters,
       'recent': recent,
       'music': music,
       'effects': effects,
@@ -263,28 +299,34 @@ class Journal {
   }
 
   Future<void> start(int id) => _enqueue(() => _write(id, entries));
-  Future<void> finish(String review, XFile? picked) => _enqueue(() async {
-    final id = active!;
-    final time = DateTime.now();
-    final name = picked == null ? null : '${time.microsecondsSinceEpoch}.jpg';
-    if (name != null) {
-      if (browser) {
-        await web.put(name, await picked!.readAsBytes());
-      } else {
-        await picked!.saveTo(photo(name).path);
-      }
-    }
-    try {
-      await _write(null, [Entry(id, time, review.trim(), name), ...entries]);
-    } catch (_) {
+  Future<void> finish(String review, XFile? picked, {int? restId}) => _enqueue(
+    () async {
+      final id = restId ?? active!;
+      if (restId != null && !missions[id].rest) throw ArgumentError.value(id);
+      final time = DateTime.now();
+      final name = picked == null ? null : '${time.microsecondsSinceEpoch}.jpg';
       if (name != null) {
         if (browser) {
-          await web.remove(name);
+          await web.put(name, await picked!.readAsBytes());
         } else {
-          await photo(name).delete();
+          await picked!.saveTo(photo(name).path);
         }
       }
-      rethrow;
-    }
-  });
+      try {
+        await _write(restId == null ? null : active, [
+          Entry(id, time, review.trim(), name),
+          ...entries,
+        ]);
+      } catch (_) {
+        if (name != null) {
+          if (browser) {
+            await web.remove(name);
+          } else {
+            await photo(name).delete();
+          }
+        }
+        rethrow;
+      }
+    },
+  );
 }

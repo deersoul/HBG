@@ -7,6 +7,33 @@ import 'package:hbg/main.dart';
 import 'package:image_picker/image_picker.dart';
 
 void main() {
+  testWidgets(
+    'rest rerolls and completes without replacing the active challenge',
+    (t) async {
+      t.view.physicalSize = const Size(360, 700);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final book = Journal()..active = 3;
+      await t.pumpWidget(Haebolka(book));
+      await t.pump(const Duration(seconds: 3));
+      Future<void> tap(String text) async {
+        final f = find.text(text);
+        await t.ensureVisible(f);
+        await t.pumpAndSettle();
+        await t.tap(f);
+        await t.pumpAndSettle();
+      }
+
+      await tap('오늘은 쉬어가기');
+      await tap('다른 휴식 보기');
+      await tap('쉬었어요');
+      await tap('완료하고 보상 받기');
+      expect(book.entries.single.mission.rest, isTrue);
+      expect(book.active, 3);
+      await tap('홈');
+      expect(find.text('이어서 도전하기'), findsOneWidget);
+    },
+  );
   testWidgets('two second intro and timed double back on home', (t) async {
     int exits = 0;
     t.binding.defaultBinaryMessenger.setMockMethodCallHandler(

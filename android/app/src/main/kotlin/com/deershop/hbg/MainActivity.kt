@@ -25,6 +25,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private val letters by lazy { Letters(this) }
+    private val letterImages by lazy { LetterImages(this) }
     private var channel: MethodChannel? = null
     private var waiting: MethodChannel.Result? = null
     private var returningFromSettings = false
@@ -39,6 +40,10 @@ class MainActivity : FlutterActivity() {
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hbg/letters")
         channel?.setMethodCallHandler { call, reply ->
             when (call.method) {
+                "received" -> reply.success(letters.received())
+                "saveImage", "shareImage" -> letterImages.export(
+                    call.arguments as ByteArray, call.method == "shareImage", reply
+                )
                 "status" -> reply.success(letters.status() + ("canAsk" to canAskPermission()))
                 "permission" -> {
                     if (waiting != null) {
@@ -95,7 +100,14 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == LetterImages.SAVE) {
+            letterImages.finish(if (resultCode == RESULT_OK) data?.data else null)
+        } else super.onActivityResult(requestCode, resultCode, data)
+    }
+
     override fun onDestroy() {
+        letterImages.finish(null)
         channel?.setMethodCallHandler(null)
         waiting?.success(false)
         waiting = null

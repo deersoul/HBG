@@ -76,8 +76,20 @@ internal class Letters(private val context: Context) {
         val now = System.currentTimeMillis()
         if (expires <= now || expires > now + 4 * 3600000L ||
             expires <= prefs.getLong("lastExpiry", 0)) return@synchronized
-        if (post(body, DAILY_ID)) prefs.edit().putLong("lastExpiry", expires).apply()
+        if (post(body, DAILY_ID)) {
+            // Preserve the delivered wording even when the server's copy changes.
+            val key = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).apply {
+                timeZone = java.util.TimeZone.getTimeZone("Asia/Seoul")
+            }.format(java.util.Date(now))
+            val edit = prefs.edit().putLong("lastExpiry", expires).putString("mail:$key", body)
+            prefs.all.keys.filter { it.startsWith("mail:") }.sortedDescending()
+                .drop(365).forEach { edit.remove(it) }
+            edit.apply()
+        }
     }
+
+    fun received() = prefs.all.filterKeys { it.startsWith("mail:") }
+        .mapKeys { it.key.removePrefix("mail:") }
 
     fun preview(text: String) = post(text, PREVIEW_ID)
 

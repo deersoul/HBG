@@ -43,7 +43,7 @@ void main() {
       expect(book.prefs.minutes, noTimeLimit);
       expect(
         book.options(book.prefs).length,
-        missions.where((m) => m.cost == 0).length,
+        missions.where((m) => !m.rest && m.cost == 0).length,
       );
       expect(
         book.prefs.matches(const Mission('긴 도전', '탐험', '', 900, true)),
@@ -94,22 +94,21 @@ void main() {
     expect(book.prefs.minutes, noTimeLimit);
   });
 
-  test(
-    'catalog has 12 categories, 1209 unique titles and concrete prompts',
-    () {
-      expect(groups.length, 12);
-      expect(missions.length, 1209);
-      expect(missions.map((m) => m.title).toSet().length, missions.length);
-      expect(missions.map((m) => m.detail).toSet().length, missions.length);
-      for (final g in groups) {
-        expect(
-          missions.where((m) => m.group == g).length,
-          greaterThanOrEqualTo(100),
-        );
-      }
-      expect(missions.any((m) => m.detail.contains('@')), false);
-    },
-  );
+  test('catalog keeps the original 1209 IDs and appends 16 unique rests', () {
+    expect(groups.length, 12);
+    expect(missions.take(1209).every((m) => !m.rest), isTrue);
+    expect(missions.skip(1209).length, 16);
+    expect(missions.skip(1209).every((m) => m.rest), isTrue);
+    expect(missions.map((m) => m.title).toSet().length, missions.length);
+    expect(missions.map((m) => m.detail).toSet().length, missions.length);
+    for (final g in groups) {
+      expect(
+        missions.where((m) => m.group == g).length,
+        greaterThanOrEqualTo(100),
+      );
+    }
+    expect(missions.any((m) => m.detail.contains('@')), false);
+  });
   test('filtered draws exclude the last 12 and respect limits', () {
     final b = Journal();
     b.prefs

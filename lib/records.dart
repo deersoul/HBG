@@ -33,8 +33,9 @@ Widget photoView(
 );
 
 class Review extends StatefulWidget {
-  const Review(this.book, {super.key});
+  const Review(this.book, {this.restId, super.key});
   final Journal book;
+  final int? restId;
   @override
   State<Review> createState() => _ReviewState();
 }
@@ -43,7 +44,7 @@ class _ReviewState extends State<Review> {
   final controller = TextEditingController();
   final picker = ImagePicker();
   XFile? file;
-  late final mission = missions[widget.book.active!];
+  late final mission = missions[widget.restId ?? widget.book.active!];
   bool busy = false;
   @override
   void dispose() {
@@ -100,7 +101,7 @@ class _ReviewState extends State<Review> {
     if (busy) return;
     setState(() => busy = true);
     try {
-      await widget.book.finish(controller.text, file);
+      await widget.book.finish(controller.text, file, restId: widget.restId);
       if (mounted) Navigator.pop(context, true);
     } catch (_) {
       error('기록을 저장하지 못했어요. 기기 저장 공간을 확인해 주세요.');
@@ -209,7 +210,12 @@ class _ReviewState extends State<Review> {
                           ],
                         ),
                       gap(24),
-                      label('도전 후기', 18, ink, FontWeight.bold),
+                      label(
+                        mission.rest ? '쉬고 난 마음' : '도전 후기',
+                        18,
+                        ink,
+                        FontWeight.bold,
+                      ),
                       gap(10),
                       TextField(
                         controller: controller,
@@ -219,7 +225,9 @@ class _ReviewState extends State<Review> {
                         maxLength: 500,
                         style: const TextStyle(fontSize: 16, height: 1.55),
                         decoration: InputDecoration(
-                          hintText: '오늘 기억하고 싶은 순간이 있나요?',
+                          hintText: mission.rest
+                              ? '잠시 쉬어 보니 어땠나요?'
+                              : '오늘 기억하고 싶은 순간이 있나요?',
                           hintStyle: const TextStyle(color: sub),
                           filled: true,
                           fillColor: panel,

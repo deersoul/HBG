@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hbg/journal.dart';
 import 'package:hbg/main.dart';
+import 'preview_assets.dart';
 
 // Run with --dart-define=PLAY_SHOTS=true to lay out each store surface
 // at its own viewport. All captures use production widgets and sample data.
@@ -38,6 +39,11 @@ void main() {
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final key = GlobalKey();
+    final bundle = PreviewAssets();
+    const channel = MethodChannel('hbg/letters');
+    final messenger = t.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (_) async => {});
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
     final book = PreviewJournal()
       ..favorites = {0, 3, 5, 8}
       ..plots = [
@@ -114,7 +120,7 @@ void main() {
         final codec = await ui.instantiateImageCodec(data);
         final frame = await codec.getNextFrame();
         final k = AssetBundleImageKey(
-          bundle: rootBundle,
+          bundle: bundle,
           name: 'assets/$name.png',
           scale: 1,
         );
@@ -126,7 +132,11 @@ void main() {
         );
       }
     });
-    await t.pumpWidget(RepaintBoundary(key: key, child: Haebolka(book)));
+    Widget preview() => RepaintBoundary(
+      key: key,
+      child: DefaultAssetBundle(bundle: bundle, child: Haebolka(book)),
+    );
+    await t.pumpWidget(preview());
     Future<void> capture(String path, double scale) async {
       await t.pump();
       await t.pump(const Duration(milliseconds: 150));
@@ -170,6 +180,19 @@ void main() {
     await save('01-intro');
     await t.pump(const Duration(seconds: 3));
     await save('02-home');
+    if (!playShots) {
+      await tap('오늘은 쉬어가기');
+      await save('rest');
+      await t.tap(find.byTooltip('돌아가기'));
+      await t.pumpAndSettle();
+      await tap('해봄이의 우체통');
+      await t.pumpAndSettle();
+      await save('mailbox');
+      await tap('지난 편지');
+      await save('past-letters');
+      await t.tap(find.byTooltip('돌아가기'));
+      await t.pumpAndSettle();
+    }
     await t.tap(find.byTooltip('설정'));
     await t.pumpAndSettle();
     await tap('개발자 정보');
@@ -226,7 +249,7 @@ void main() {
       );
     });
     await t.pumpWidget(const SizedBox.shrink());
-    await t.pumpWidget(RepaintBoundary(key: key, child: Haebolka(book)));
+    await t.pumpWidget(preview());
     await t.pump(const Duration(seconds: 3));
     await tap('도전 기록');
     await t.pump(const Duration(seconds: 3));

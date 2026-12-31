@@ -58,13 +58,15 @@ Future<void> offerLetters(BuildContext context) async {
   }
 }
 
+Future<List<String>> loadLetters(BuildContext context) async =>
+    (await DefaultAssetBundle.of(context).loadString('assets/letters.txt'))
+        .split('\n')
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
+        .toList();
+
 Future<void> showLetters(BuildContext context) async {
-  final lines =
-      (await DefaultAssetBundle.of(context).loadString('assets/letters.txt'))
-          .split('\n')
-          .map((line) => line.trim())
-          .where((line) => line.isNotEmpty)
-          .toList();
+  final lines = await loadLetters(context);
   if (!context.mounted || lines.isEmpty) return;
   await showModalBottomSheet<void>(
     context: context,
