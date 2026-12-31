@@ -1,7 +1,7 @@
 name: hbg
 description: 해볼까 - 일상 랜덤 챌린지
 publish_to: none
-version: 1.1.5+8
+version: 1.1.6+9
 environment:
   sdk: ^3.8.1
 dependencies:

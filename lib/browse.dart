@@ -332,7 +332,7 @@ class _FavoriteButtonState extends State<FavoriteButton> {
   }
 }
 
-const _appVersion = '해볼까  1.1.5';
+const _appVersion = '해볼까  1.1.6';
 const _blog = 'https://blog.naver.com/deersoul6662';
 
 Future<void> _openBlog(BuildContext context) async {

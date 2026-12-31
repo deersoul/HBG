@@ -4,13 +4,25 @@ const topic = 'hbg_haebom_letters';
 const hour = 3600000;
 const day = 24 * hour;
 const kst = 9 * hour;
+const leapLetter = '달력에 하루가 더 생겼어. 반가워서 너한테 한 통 더 썼지. 다음 2월 29일에도 우리 여기서 만나자.';
 
 function letters() {
   const lines = readFileSync(join(__dirname, '../../assets/letters.txt'), 'utf8')
-    .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-  if (lines.length < 2 || new Set(lines).size !== lines.length || lines.some(s => s.length > 180))
-    throw Error('Check for empty, repeated or long letters');
+    .trimEnd().split(/\r?\n/).map(s => s.trim());
+  const all = [...lines, leapLetter];
+  if (lines.length !== 365 || new Set(all).size !== all.length || all.some(s => !s || s.length > 180))
+    throw Error('Expected 365 distinct, non-empty letters plus the leap-day letter');
   return lines;
+}
+
+function letterForDate(now, list) {
+  const local = new Date(now + kst);
+  const month = local.getUTCMonth();
+  const date = local.getUTCDate();
+  if (month === 1 && date === 29) return leapLetter;
+  // Map month/day to a non-leap year so March through December never shift.
+  const index = (Date.UTC(2001, month, date) - Date.UTC(2001, 0, 1)) / day;
+  return list[index];
 }
 
 function buildMessage(now, scheduled) {
@@ -21,7 +33,7 @@ function buildMessage(now, scheduled) {
   const expires = scheduled ? midnight : now + 600000;
   return {
     topic,
-    data: { kind: topic, body: list[localDay % list.length], expiresAt: String(expires) },
+    data: { kind: topic, body: letterForDate(now, list), expiresAt: String(expires) },
     android: {
       priority: 'HIGH', collapse_key: topic,
       restricted_package_name: 'com.deershop.hbg',
@@ -64,4 +76,4 @@ if (require.main === module) main(process.argv[2] || '--preview').catch(error =>
   console.error(error.message);
   process.exitCode = 1;
 });
-module.exports = { letters, buildMessage };
+module.exports = { letters, buildMessage, letterForDate };

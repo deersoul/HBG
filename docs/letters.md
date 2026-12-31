@@ -1,6 +1,15 @@
 # 해봄이의 편지 설정 순서
 
-[테스트 APK 1.1.5 빌드 8](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.1.5-8.apk)에는 Firebase 설정이 포함되어 있습니다. **설정 → 해봄이의 편지 → 매일 저녁 8시에 받기**와 휴대폰 알림이 모두 켜져 있어야 편지가 도착합니다. **이 폰에 미리 보내기**는 기기에서 알림을 직접 표시하는 기능입니다. 아래 단계는 개발자용입니다.
+[테스트 APK 1.1.6 빌드 9](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.1.6-9.apk)에는 Firebase 설정이 포함되어 있습니다. **설정 → 해봄이의 편지 → 매일 저녁 8시에 받기**와 휴대폰 알림이 모두 켜져 있어야 편지가 도착합니다. **이 폰에 미리 보내기**는 기기에서 알림을 직접 표시하는 기능입니다.
+
+## 편지 달력과 문구 수정
+
+매일 저녁 [GitHub Actions](../.github/workflows/haebom-letters.yml)가 [send.cjs](../tool/letter_push/send.cjs)의 `letterForDate()`로 한국 날짜에 맞는 편지를 선택합니다. 모든 구독자가 그날의 같은 편지를 받습니다.
+
+- [letters.txt](../assets/letters.txt)의 한 줄이 하루입니다. 1월 1일은 1번, 2월 28일은 59번, 3월 1일은 60번, 12월 31일은 365번입니다. 같은 월·일에는 해마다 같은 문구를 보냅니다.
+- 윤년 2월 29일에만 `send.cjs`의 `leapLetter`를 사용합니다. 다른 날은 2001년 평년 달력으로 계산하므로 윤년에도 3월부터의 순서가 유지됩니다.
+- 날짜별 문구를 수정할 때는 해당 줄만 교체하세요. 빈 줄이나 중복 없이 365줄을 유지하고 한 통은 180자 이내로 씁니다. `node --test tool/letter_push/send.test.cjs`로 확인할 수 있습니다.
+- 정기 푸시는 저장소 main에 반영된 파일을 사용합니다. 앱의 **다른 편지 보기**는 설치한 버전에 들어 있는 편지 목록을 화면을 열 때마다 섞어 보여 줍니다. 빌드 9부터 365통을 미리 볼 수 있습니다.
 
 ## 1. 해볼까 전용 Firebase 프로젝트 만들기
 
