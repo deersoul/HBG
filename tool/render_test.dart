@@ -47,33 +47,33 @@ void main() {
     final book = PreviewJournal()
       ..favorites = {0, 3, 5, 8}
       ..plots = [
-        1,
-        0,
-        5,
-        1,
-        4,
-        4,
-        2,
-        11,
-        0,
-        6,
-        1,
-        0,
-        3,
-        7,
+        19,
+        15,
         10,
-        9,
-        7,
+        14,
+        1,
+        4,
+        13,
+        28,
         0,
-        6,
+        20,
+        18,
+        17,
+        25,
+        26,
+        16,
+        24,
         0,
+        22,
+        0,
+        27,
+        21,
         6,
         12,
-        8,
-        0,
-        9,
+        23,
+        13,
       ];
-    for (int i = 0; i < 20; i++) {
+    for (int i = 0; i < 34; i++) {
       book.entries.add(
         Entry(
           (i + 1) % missions.length,
@@ -115,6 +115,8 @@ void main() {
         "tent",
         "fire",
         "woodland",
+        "pets",
+        "garden",
       ]) {
         final data = await File('assets/$name.png').readAsBytes();
         final codec = await ui.instantiateImageCodec(data);
@@ -201,10 +203,21 @@ void main() {
     Navigator.of(t.element(find.text('개발자 정보'))).pop();
     await t.pumpAndSettle();
     await tap('나의 숲');
-    if (playShots) await save('04-forest');
-    await t.tap(find.text('조명'));
-    await t.pumpAndSettle();
-    if (!playShots) await save('04-forest');
+    await tap('동물');
+    await save('04-forest');
+    if (!playShots) {
+      final originalSize = t.view.physicalSize;
+      t.view.physicalSize = const Size(390, 970);
+      await t.pumpAndSettle();
+      await capture('build/forest-preview', 1);
+      await save('animals');
+      t.view.physicalSize = originalSize;
+      await t.pumpAndSettle();
+      await tap('정원');
+      await save('garden');
+      await tap('피크닉');
+      await save('picnic');
+    }
     await t.tap(find.byTooltip('밤으로 보기'));
     await t.pumpAndSettle();
     if (!playShots) {

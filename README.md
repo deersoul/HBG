@@ -2,7 +2,24 @@
 
 ## Android 테스트 APK
 
-**[해볼까 1.3.1 빌드 12 APK 다운로드](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.3.1-12.apk)** · [저장소에서 파일 보기](release/HBG-1.3.1-12.apk)
+**[해볼까 1.4.0 빌드 13 APK 다운로드](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.4.0-13.apk)** · [저장소에서 파일 보기](release/HBG-1.4.0-13.apk)
+
+### 1.4.0에서 만나는 숲속 친구들
+
+**나의 숲 → 동물 → 시바견**을 고르고 원하는 칸을 눌러 보세요. 도토리 5개면 시바견을 데려올 수 있어요. 기존 5×5 숲에 놓을 수 있는 장식이 12종에서 **28종**으로 늘었어요. 해봄이는 숲 레벨 3부터 찾아와요.
+
+| 새 분류 | 장식과 필요한 도토리 |
+| --- | --- |
+| 동물 | 시바견 5개 · 삼색 고양이 5개 · 비숑 5개 · 강아지 집 10개 |
+| 동물 | 다람쥐 8개 · 토끼 5개 · 고슴도치 5개 · 파랑새 집 10개 |
+| 정원 | 수국 5개 · 해바라기 수레 10개 · 장미 아치 12개 · 분수 15개 |
+| 피크닉 | 소풍 바구니 5개 · 해먹 10개 · 나무 그네 12개 · 이젤 8개 |
+
+**이동**을 누르고 옮길 장식과 목적지를 차례로 눌러 보세요. 빈칸으로 옮기거나 두 장식의 자리를 무료로 바꿀 수 있어요. **비우기**로 회수하면 사용한 도토리를 모두 돌려받아요.
+
+<img src="design/1.4.0/animals.png" width="230" alt="시바견과 동물 8종"> <img src="design/1.4.0/garden.png" width="230" alt="정원 장식"> <img src="design/1.4.0/night.png" width="230" alt="밤에 감상하는 숲">
+
+[이전 버전 1.3.1 빌드 12](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.3.1-12.apk)
 
 ### 1.3.1에서 달라진 점
 
@@ -34,6 +51,8 @@ Android 7.0 이상에서 설치할 수 있습니다. 기존 테스트 APK 위에
 <summary>APK 파일 검증</summary>
 
 - 테스트 키 서명 · APK Signature Scheme v2 검증 완료
+- 빌드 13 파일 크기 78,696,045바이트
+- SHA-256 `E615BC99DBC5AD51B54788A2F150D7280BA948E91E4D8C565593033A2CCC0F8D`
 - 빌드 12 파일 크기 75,066,821바이트
 - SHA-256 `FBAF6FCE7A990270490C65B12250119A4839A74D97085DC8B251C013C451D9DB`
 - 빌드 10 파일 크기 75,066,821바이트

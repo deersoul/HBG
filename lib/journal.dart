@@ -8,6 +8,7 @@ import 'web_store_stub.dart'
     if (dart.library.js_interop) 'web_store.dart'
     as web;
 import 'catalog.dart';
+import 'forest_items.dart';
 export 'catalog.dart';
 
 class Preferences {
@@ -129,8 +130,9 @@ class Journal {
   static const side = 5;
   static const plotCount = side * side;
   List<int> plots = List.filled(plotCount, 0)..[6] = 1;
-  // Item IDs are persisted in plots. Keep the original four in order.
-  static const prices = [0, 5, 10, 15, 12, 10, 5, 8, 15, 5, 10, 12, 5];
+  static final prices = List<int>.unmodifiable(
+    forestItems.map((item) => item.cost),
+  );
   static List<int> _readPlots(List<dynamic> saved) {
     // The old 3x3 diamond was saved back-to-front, left-to-right.
     // New indices are row-major along the two diagonal axes.
@@ -156,6 +158,14 @@ class Journal {
       throw StateError('도토리가 부족해요.');
     }
     final next = List<int>.of(plots)..[index] = item;
+    await _write(active, entries, next);
+  });
+
+  Future<void> moveDecoration(int from, int to) => _enqueue(() async {
+    if (from == to || plots[from] == 0) return;
+    final next = List<int>.of(plots);
+    next[from] = plots[to];
+    next[to] = plots[from];
     await _write(active, entries, next);
   });
 

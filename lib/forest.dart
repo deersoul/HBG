@@ -1,27 +1,7 @@
 import 'package:flutter/material.dart';
+import 'forest_items.dart';
 import 'journal.dart';
 import 'style.dart';
-
-const _names = [
-  '비우기',
-  '소나무',
-  '텐트',
-  '모닥불',
-  '벚나무',
-  '단풍나무',
-  '꽃밭',
-  '통나무 벤치',
-  '연못',
-  '버섯',
-  '가로등',
-  '전구 가랜드',
-  '랜턴',
-];
-const _groups = [
-  ('나무·꽃', [1, 4, 5, 6]),
-  ('캠핑·소품', [2, 7, 8, 9]),
-  ('조명', [10, 11, 12, 3]),
-];
 
 class Forest extends StatefulWidget {
   final Journal book;
@@ -35,21 +15,43 @@ class _ForestState extends State<Forest> {
   bool busy = false, dusk = false, preview = false;
   Journal get book => widget.book;
 
+  bool moving = false;
+  int? origin;
+
+  void select(int id) {
+    moving = false;
+    origin = null;
+    selected = id;
+  }
+
   Future<void> place(int i) async {
     if (busy || preview) return;
     final old = book.plots[i];
-    if (old == selected) return;
-    final host = ScaffoldMessenger.of(context)..clearSnackBars();
-    if (book.balance + Journal.prices[old] < Journal.prices[selected]) {
-      host.showSnackBar(
-        const SnackBar(content: Text('도토리가 부족해요. 미션을 완료하고 도토리를 모아 보세요.')),
-      );
-      return;
+    final host = ScaffoldMessenger.of(context);
+    final from = origin;
+    if (moving) {
+      if (from == null || i == from) {
+        if (old != 0) setState(() => origin = from == null ? i : null);
+        return;
+      }
+    } else {
+      if (old == selected) return;
+      if (book.balance + Journal.prices[old] < Journal.prices[selected]) {
+        host.clearSnackBars();
+        host.showSnackBar(
+          const SnackBar(content: Text('도토리가 부족해요. 미션을 완료하고 도토리를 모아 보세요.')),
+        );
+        return;
+      }
     }
     busy = true;
     try {
-      await book.decorate(i, selected);
-      if (mounted) setState(() {});
+      if (from != null) {
+        await book.moveDecoration(from, i);
+      } else {
+        await book.decorate(i, selected);
+      }
+      if (mounted) setState(() => origin = null);
     } catch (_) {
       if (mounted) {
         host.showSnackBar(const SnackBar(content: Text('배치를 저장하지 못했어요.')));
@@ -62,6 +64,7 @@ class _ForestState extends State<Forest> {
   @override
   Widget build(BuildContext context) {
     final xp = book.xp;
+    final items = forestGroups[group].$2;
     return ListView(
       padding: const EdgeInsets.only(bottom: 12),
       children: [
@@ -123,6 +126,7 @@ class _ForestState extends State<Forest> {
                     book: book,
                     dusk: dusk,
                     preview: preview,
+                    origin: origin,
                     place: place,
                   ),
                 ),
@@ -147,7 +151,10 @@ class _ForestState extends State<Forest> {
                 icon: Icon(
                   preview ? Icons.edit_rounded : Icons.visibility_outlined,
                 ),
-                onPressed: () => setState(() => preview = !preview),
+                onPressed: () => setState(() {
+                  preview = !preview;
+                  select(selected);
+                }),
               ),
             ),
           ],
@@ -167,40 +174,67 @@ class _ForestState extends State<Forest> {
               children: [
                 Row(
                   children: [
-                    label('숲 꾸미기', 19, ink, FontWeight.bold),
-                    gap(8),
-                    label(
-                      '${book.plots.where((id) => id != 0).length} / ${Journal.plotCount}',
-                      13,
-                      sub,
-                    ),
-                    const Spacer(),
-                    TextButton.icon(
-                      style: TextButton.styleFrom(
-                        backgroundColor: selected == 0 ? mint : null,
-                        foregroundColor: selected == 0 ? green : sub,
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          children: [
+                            label('숲 꾸미기', 19, ink, FontWeight.bold),
+                            gap(8),
+                            label(
+                              '${book.plots.where((id) => id != 0).length} / ${Journal.plotCount}',
+                              13,
+                              sub,
+                            ),
+                          ],
+                        ),
                       ),
-                      onPressed: () => setState(
-                        () => selected = selected == 0
-                            ? _groups[group].$2.first
-                            : 0,
-                      ),
-                      icon: const Icon(Icons.undo_rounded, size: 18),
-                      label: const Text('비우기'),
                     ),
+                    _editAction('이동', Icons.open_with_rounded, moving, () {
+                      origin = null;
+                      moving = !moving;
+                      if (selected == 0) selected = items.first;
+                    }),
+                    _editAction('비우기', Icons.undo_rounded, selected == 0, () {
+                      select(selected == 0 ? items.first : 0);
+                    }),
                   ],
                 ),
+                if (moving)
+                  Semantics(
+                    liveRegion: true,
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: mint,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: label(
+                        origin == null
+                            ? '옮길 장식을 눌러 주세요. 이동은 무료예요.'
+                            : '빈칸에 놓거나 다른 장식과 자리를 바꿔 보세요.',
+                        14,
+                        green,
+                      ),
+                    ),
+                  ),
                 Row(
                   children: [
-                    for (final (index, category) in _groups.indexed)
+                    for (final (index, category) in forestGroups.indexed)
                       Expanded(
+                        flex: const [13, 17, 10, 10, 12, 10][index],
                         child: Semantics(
                           selected: group == index,
                           button: true,
                           child: InkWell(
                             onTap: () => setState(() {
                               group = index;
-                              selected = category.$2.first;
+                              select(category.$2.first);
                             }),
                             child: Container(
                               alignment: Alignment.center,
@@ -213,10 +247,16 @@ class _ForestState extends State<Forest> {
                                   ),
                                 ),
                               ),
-                              child: label(
-                                category.$1,
-                                15,
-                                group == index ? green : sub,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: label(
+                                  category.$1,
+                                  14,
+                                  group == index ? green : sub,
+                                  group == index
+                                      ? FontWeight.bold
+                                      : FontWeight.w600,
+                                ),
                               ),
                             ),
                           ),
@@ -224,21 +264,24 @@ class _ForestState extends State<Forest> {
                       ),
                   ],
                 ),
-                gap(10),
-                Row(
-                  children: [
-                    for (final id in _groups[group].$2)
-                      Expanded(child: _card(id)),
-                  ],
-                ),
+                for (int start = 0; start < items.length; start += 4) ...[
+                  gap(8),
+                  Row(
+                    children: [
+                      for (final id in items.skip(start).take(4))
+                        Expanded(child: _card(id)),
+                    ],
+                  ),
+                ],
                 gap(8),
-                label(
-                  selected == 0
-                      ? '회수할 장식을 누르면 도토리를 돌려받아요'
-                      : '장식을 선택한 뒤 놓을 칸을 눌러 주세요',
-                  13,
-                  sub,
-                ),
+                if (!moving)
+                  label(
+                    selected == 0
+                        ? '회수할 장식을 누르면 도토리를 돌려받아요'
+                        : '장식을 선택한 뒤 놓을 칸을 눌러 주세요',
+                    13,
+                    sub,
+                  ),
               ],
             ),
           ),
@@ -246,15 +289,35 @@ class _ForestState extends State<Forest> {
     );
   }
 
+  Widget _editAction(
+    String text,
+    IconData icon,
+    bool active,
+    VoidCallback onTap,
+  ) => Semantics(
+    selected: active,
+    child: TextButton.icon(
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        minimumSize: const Size(0, 40),
+        backgroundColor: active ? mint : null,
+        foregroundColor: active ? green : sub,
+      ),
+      onPressed: () => setState(onTap),
+      icon: Icon(icon, size: 17),
+      label: Text(text),
+    ),
+  );
+
   Widget _card(int id) {
-    final active = selected == id;
+    final active = !moving && selected == id;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 3),
       child: Semantics(
         selected: active,
         button: true,
         child: InkWell(
-          onTap: () => setState(() => selected = id),
+          onTap: () => setState(() => select(id)),
           child: Container(
             decoration: BoxDecoration(
               border: Border.all(color: active ? green : line, width: 1.4),
@@ -268,7 +331,7 @@ class _ForestState extends State<Forest> {
                 gap(3),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: label(_names[id], 14, active ? green : ink),
+                  child: label(forestItems[id].name, 14, active ? green : ink),
                 ),
                 label('${Journal.prices[id]}개', 12, const Color(0xff825115)),
               ],
@@ -282,6 +345,22 @@ class _ForestState extends State<Forest> {
 
 Widget _sprite(int id) {
   if (id < 4) return art(const ['', 'pines', 'tent', 'fire'][id]);
+  if (id >= 13) {
+    final pets = id >= 25;
+    final cols = pets ? 2 : 4, rows = pets ? 2 : 3;
+    final cell = id - (pets ? 25 : 13);
+    return ClipRect(
+      child: FractionallySizedBox(
+        widthFactor: cols.toDouble(),
+        heightFactor: rows.toDouble(),
+        alignment: Alignment(
+          2 * (cell % cols) / (cols - 1) - 1,
+          2 * (cell ~/ cols) / (rows - 1) - 1,
+        ),
+        child: art(pets ? 'pets' : 'garden', fit: BoxFit.fill),
+      ),
+    );
+  }
   final cell = id - 4;
   return ClipRect(
     child: FractionallySizedBox(
@@ -339,10 +418,12 @@ class _Island extends StatelessWidget {
     required this.dusk,
     required this.preview,
     required this.place,
+    required this.origin,
   });
   final Journal book;
   final bool dusk, preview;
   final ValueChanged<int> place;
+  final int? origin;
 
   // Paint the back rows first, with the nearest trees in front.
   static const n = Journal.side;
@@ -435,13 +516,25 @@ class _Island extends StatelessWidget {
                 i,
                 Semantics(
                   button: true,
+                  selected: origin == i,
                   label:
-                      '${i + 1}번 칸, ${book.plots[i] == 0 ? '빈칸' : _names[book.plots[i]]}',
+                      '${i + 1}번 칸, ${book.plots[i] == 0 ? '빈칸' : forestItems[book.plots[i]].name}',
                   child: GestureDetector(
                     key: ValueKey('plot-$i'),
                     behavior: HitTestBehavior.opaque,
                     onTap: () => place(i),
-                    child: book.plots[i] != 0
+                    child: origin == i
+                        ? Container(
+                            decoration: BoxDecoration(
+                              color: green.withValues(alpha: .75),
+                            ),
+                            child: const Icon(
+                              Icons.open_with_rounded,
+                              color: Colors.white,
+                              size: 18,
+                            ),
+                          )
+                        : book.plots[i] != 0
                         ? null
                         : Center(
                             child: Container(
@@ -470,27 +563,12 @@ class _Island extends StatelessWidget {
   );
 
   Widget _decoration(Offset anchor, double width, int id) {
-    final light = id == 3 || id >= 10;
-    final size =
-        width *
-        const [
-          0.0,
-          .97,
-          .89,
-          .8,
-          .81,
-          .81,
-          .54,
-          .67,
-          .78,
-          .53,
-          .85,
-          .9,
-          .58,
-        ][id];
+    final item = forestItems[id];
+    final glow = item.glowY;
+    final size = width * item.scale;
     return Positioned.fromRect(
       rect: Rect.fromCenter(
-        center: anchor.translate(0, -size * (id == 8 ? .08 : .25)),
+        center: anchor.translate(0, -size * item.lift),
         width: size,
         height: size,
       ),
@@ -498,7 +576,7 @@ class _Island extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           Positioned.fill(
-            child: dusk && !light
+            child: dusk && glow == null
                 ? ColorFiltered(
                     colorFilter: const ColorFilter.mode(
                       Color(0x60142765),
@@ -508,18 +586,10 @@ class _Island extends StatelessWidget {
                   )
                 : _sprite(id),
           ),
-          if (light)
+          if (glow != null)
             Positioned.fromRect(
               rect: Rect.fromCenter(
-                center: Offset(
-                  size * .5,
-                  size *
-                      (id == 10
-                          ? .29
-                          : id == 12
-                          ? .58
-                          : .42),
-                ),
+                center: Offset(size * .5, size * glow),
                 width: size * 1.7,
                 height: size * 1.7,
               ),
