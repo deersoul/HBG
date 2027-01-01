@@ -115,8 +115,7 @@ void main() {
         "tent",
         "fire",
         "woodland",
-        "pets",
-        "garden",
+        "forest-sketches",
       ]) {
         final data = await File('assets/$name.png').readAsBytes();
         final codec = await ui.instantiateImageCodec(data);

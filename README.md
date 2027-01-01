@@ -2,9 +2,11 @@
 
 ## Android 테스트 APK
 
-**[해볼까 1.4.0 빌드 13 APK 다운로드](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.4.0-13.apk)** · [저장소에서 파일 보기](release/HBG-1.4.0-13.apk)
+**[해볼까 1.4.1 빌드 14 APK 다운로드](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.4.1-14.apk)** · [저장소에서 파일 보기](release/HBG-1.4.1-14.apk)
 
-### 1.4.0에서 만나는 숲속 친구들
+### 1.4.1에서 만나는 숲속 친구들
+
+시바견과 정원, 피크닉 등 새 장식 16종에 과슈와 색연필로 그린 듯한 질감을 더했어요. 빌드 13에서 배치한 장식은 같은 자리에 새 그림으로 표시돼요.
 
 **나의 숲 → 동물 → 시바견**을 고르고 원하는 칸을 눌러 보세요. 도토리 5개면 시바견을 데려올 수 있어요. 기존 5×5 숲에 놓을 수 있는 장식이 12종에서 **28종**으로 늘었어요. 해봄이는 숲 레벨 3부터 찾아와요.
 
@@ -17,9 +19,9 @@
 
 **이동**을 누르고 옮길 장식과 목적지를 차례로 눌러 보세요. 빈칸으로 옮기거나 두 장식의 자리를 무료로 바꿀 수 있어요. **비우기**로 회수하면 사용한 도토리를 모두 돌려받아요.
 
-<img src="design/1.4.0/animals.png" width="230" alt="시바견과 동물 8종"> <img src="design/1.4.0/garden.png" width="230" alt="정원 장식"> <img src="design/1.4.0/night.png" width="230" alt="밤에 감상하는 숲">
+<img src="design/1.4.1/animals.png" width="230" alt="시바견과 동물 8종"> <img src="design/1.4.1/garden.png" width="230" alt="정원 장식"> <img src="design/1.4.1/night.png" width="230" alt="밤에 감상하는 숲">
 
-[이전 버전 1.3.1 빌드 12](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.3.1-12.apk)
+[이전 버전 1.4.0 빌드 13](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.4.0-13.apk) · [1.3.1 빌드 12](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.3.1-12.apk)
 
 ### 1.3.1에서 달라진 점
 
@@ -51,6 +53,8 @@ Android 7.0 이상에서 설치할 수 있습니다. 기존 테스트 APK 위에
 <summary>APK 파일 검증</summary>
 
 - 테스트 키 서명 · APK Signature Scheme v2 검증 완료
+- 빌드 14 파일 크기 77,397,539바이트
+- SHA-256 `E93FBEC6EABBBCC86145DC77D3ADED57C0B28635F24DC5B9D7D7FEEAEF5F6830`
 - 빌드 13 파일 크기 78,696,045바이트
 - SHA-256 `E615BC99DBC5AD51B54788A2F150D7280BA948E91E4D8C565593033A2CCC0F8D`
 - 빌드 12 파일 크기 75,066,821바이트

@@ -346,18 +346,13 @@ class _ForestState extends State<Forest> {
 Widget _sprite(int id) {
   if (id < 4) return art(const ['', 'pines', 'tent', 'fire'][id]);
   if (id >= 13) {
-    final pets = id >= 25;
-    final cols = pets ? 2 : 4, rows = pets ? 2 : 3;
-    final cell = id - (pets ? 25 : 13);
+    final cell = id - 13;
     return ClipRect(
       child: FractionallySizedBox(
-        widthFactor: cols.toDouble(),
-        heightFactor: rows.toDouble(),
-        alignment: Alignment(
-          2 * (cell % cols) / (cols - 1) - 1,
-          2 * (cell ~/ cols) / (rows - 1) - 1,
-        ),
-        child: art(pets ? 'pets' : 'garden', fit: BoxFit.fill),
+        widthFactor: 4,
+        heightFactor: 4,
+        alignment: Alignment(2 * (cell % 4) / 3 - 1, 2 * (cell ~/ 4) / 3 - 1),
+        child: art('forest-sketches', fit: BoxFit.fill),
       ),
     );
   }

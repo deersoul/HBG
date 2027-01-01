@@ -1,7 +1,7 @@
 name: hbg
 description: 해볼까 - 일상 랜덤 챌린지
 publish_to: none
-version: 1.4.0+13
+version: 1.4.1+14
 environment:
   sdk: ^3.8.1
 dependencies:
@@ -32,8 +32,7 @@ flutter:
     - assets/tent.png
     - assets/fire.png
     - assets/woodland.png
-    - assets/garden.png
-    - assets/pets.png
+    - assets/forest-sketches.png
     - assets/fonts/OFL-Pretendard.txt
   fonts:
     - family: Pretendard
