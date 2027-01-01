@@ -111,10 +111,7 @@ void main() {
         "isle",
         "gift",
         "icon",
-        "pines",
-        "tent",
-        "fire",
-        "woodland",
+        "forest-classics",
         "forest-sketches",
       ]) {
         final data = await File('assets/$name.png').readAsBytes();
@@ -202,6 +199,49 @@ void main() {
     Navigator.of(t.element(find.text('개발자 정보'))).pop();
     await t.pumpAndSettle();
     await tap('나의 숲');
+    if (!playShots) {
+      final savedPlots = book.plots;
+      book.plots = [
+        1,
+        5,
+        11,
+        28,
+        13,
+        4,
+        6,
+        7,
+        25,
+        6,
+        2,
+        21,
+        3,
+        26,
+        8,
+        10,
+        17,
+        0,
+        0,
+        23,
+        9,
+        22,
+        12,
+        0,
+        13,
+      ];
+      await tap('나무·꽃');
+      await save('classic-trees');
+      await capture('build/classic-preview', 1);
+      await tap('캠핑·소품');
+      await save('classic-camp');
+      await tap('조명');
+      await t.tap(find.byTooltip('밤으로 보기'));
+      await t.pumpAndSettle();
+      await save('classic-lights');
+      await capture('build/classic-night', 1);
+      await t.tap(find.byTooltip('낮으로 보기'));
+      await t.pumpAndSettle();
+      book.plots = savedPlots;
+    }
     await tap('동물');
     await save('04-forest');
     if (!playShots) {

@@ -2,7 +2,15 @@
 
 ## Android 테스트 APK
 
-**[해볼까 1.4.1 빌드 14 APK 다운로드](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.4.1-14.apk)** · [저장소에서 파일 보기](release/HBG-1.4.1-14.apk)
+**[해볼까 1.4.2 빌드 15 APK 다운로드](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.4.2-15.apk)** · [저장소에서 파일 보기](release/HBG-1.4.2-15.apk)
+
+### 1.4.2에서 달라진 나의 숲
+
+소나무와 텐트, 모닥불을 비롯한 기존 장식 12종도 시바견과 같은 과슈와 색연필 느낌으로 바꿨어요. 이제 **숲 장식 28종**을 같은 그림체로 만나 볼 수 있어요. 업데이트해도 장식의 위치와 가격, 도토리 잔액은 그대로예요.
+
+<img src="design/1.4.2/trees.png" width="230" alt="소나무와 벚나무, 단풍나무와 꽃밭"> <img src="design/1.4.2/camp.png" width="230" alt="텐트와 통나무 벤치, 연못과 버섯"> <img src="design/1.4.2/night.png" width="230" alt="가로등, 전구 가랜드, 랜턴과 모닥불을 켠 밤의 숲">
+
+[이전 버전 1.4.1 빌드 14](https://github.com/deersoul/HBG/raw/refs/heads/main/release/HBG-1.4.1-14.apk)
 
 ### 1.4.1에서 만나는 숲속 친구들
 
@@ -53,6 +61,8 @@ Android 7.0 이상에서 설치할 수 있습니다. 기존 테스트 APK 위에
 <summary>APK 파일 검증</summary>
 
 - 테스트 키 서명 · APK Signature Scheme v2 검증 완료
+- 빌드 15 파일 크기 73,571,632바이트
+- SHA-256 `5DDB0A0D428BD5FBE81558E98C3FDCBB1F037EA07626BDA721185FF85CC425F7`
 - 빌드 14 파일 크기 77,397,539바이트
 - SHA-256 `E93FBEC6EABBBCC86145DC77D3ADED57C0B28635F24DC5B9D7D7FEEAEF5F6830`
 - 빌드 13 파일 크기 78,696,045바이트

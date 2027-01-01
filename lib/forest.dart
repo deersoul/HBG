@@ -344,49 +344,21 @@ class _ForestState extends State<Forest> {
 }
 
 Widget _sprite(int id) {
-  if (id < 4) return art(const ['', 'pines', 'tent', 'fire'][id]);
-  if (id >= 13) {
-    final cell = id - 13;
-    return ClipRect(
-      child: FractionallySizedBox(
-        widthFactor: 4,
-        heightFactor: 4,
-        alignment: Alignment(2 * (cell % 4) / 3 - 1, 2 * (cell ~/ 4) / 3 - 1),
-        child: art('forest-sketches', fit: BoxFit.fill),
-      ),
-    );
-  }
-  final cell = id - 4;
+  // Both sheets have four columns and use the journal's original item order.
+  final classic = id <= 12;
+  final rows = classic ? 3 : 4;
+  final cell = id - (classic ? 1 : 13);
   return ClipRect(
     child: FractionallySizedBox(
-      widthFactor: 3,
-      heightFactor: 3,
-      alignment: Alignment((cell % 3) - 1.0, (cell ~/ 3) - 1.0),
-      // Suppress the faint translucent matte between the atlas sprites.
-      child: ColorFiltered(
-        colorFilter: const ColorFilter.matrix([
-          1,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          0,
-          0,
-          1,
-          0,
-          0,
-          0,
-          0,
-          0,
-          10,
-          -2190,
-        ]),
-        child: art('woodland'),
+      widthFactor: 4,
+      heightFactor: rows.toDouble(),
+      alignment: Alignment(
+        2 * (cell % 4) / 3 - 1,
+        2 * (cell ~/ 4) / (rows - 1) - 1,
+      ),
+      child: art(
+        classic ? 'forest-classics' : 'forest-sketches',
+        fit: BoxFit.fill,
       ),
     ),
   );
