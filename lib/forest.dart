@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'journal.dart';
-import 'memory_oak.dart';
-import 'memory_tree.dart';
 import 'style.dart';
 
 const _names = [
@@ -36,15 +34,6 @@ class _ForestState extends State<Forest> {
   int group = 0, selected = 1;
   bool busy = false, dusk = false, preview = false;
   Journal get book => widget.book;
-
-  Future<void> openTree() async {
-    if (busy) return;
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => MemoryTree(book, night: dusk)),
-    );
-    if (mounted) setState(() {});
-  }
 
   Future<void> place(int i) async {
     if (busy || preview) return;
@@ -93,17 +82,6 @@ class _ForestState extends State<Forest> {
                   ),
                 ),
               ),
-              TextButton.icon(
-                onPressed: openTree,
-                icon: const Icon(Icons.park_rounded, size: 18),
-                label: label('추억나무', 14, green),
-                style: TextButton.styleFrom(
-                  backgroundColor: mint,
-                  foregroundColor: green,
-                  minimumSize: const Size(0, 40),
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                ),
-              ),
               gap(8),
               coin(book.balance),
             ],
@@ -146,7 +124,6 @@ class _ForestState extends State<Forest> {
                     dusk: dusk,
                     preview: preview,
                     place: place,
-                    openTree: openTree,
                   ),
                 ),
               ),
@@ -362,9 +339,7 @@ class _Island extends StatelessWidget {
     required this.dusk,
     required this.preview,
     required this.place,
-    required this.openTree,
   });
-  final VoidCallback openTree;
   final Journal book;
   final bool dusk, preview;
   final ValueChanged<int> place;
@@ -427,43 +402,13 @@ class _Island extends StatelessWidget {
                   )
                 : terrain,
           ),
-          Positioned(
-            left: w * .59,
-            top: 0,
-            width: w * .235,
-            height: h * .177,
-            child: Semantics(
-              label: '호숫가 추억나무',
-              container: true,
-              excludeSemantics: true,
-              button: true,
-              child: GestureDetector(
-                key: const ValueKey('forest-tree'),
-                behavior: HitTestBehavior.opaque,
-                onTap: openTree,
-                child: IgnorePointer(
-                  child: MemoryOak(
-                    stage: book.treeStage,
-                    fruit: book.entries.take(4).toList(),
-                    night: dusk,
-                    miniature: true,
-                  ),
-                ),
-              ),
-            ),
-          ),
           if (book.level >= 3)
             Positioned(
               left: w * .553,
               top: h * .154,
               width: w * .14,
               height: h * .118,
-              child: Semantics(
-                container: true,
-                label: '해봄이',
-                image: true,
-                child: art('haebom'),
-              ),
+              child: Semantics(label: '해봄이', image: true, child: art('haebom')),
             ),
           if (book.level >= 5)
             Positioned(

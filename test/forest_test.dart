@@ -8,6 +8,49 @@ import 'package:hbg/browse.dart';
 
 void main() {
   test(
+    'prior credits carry over once and only normal rewards accrue',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('hbg-credit-');
+      addTearDown(() => dir.delete(recursive: true));
+      final file = File('${dir.path}/journal.json');
+      final entries = List.generate(
+        9,
+        (i) => Entry(0, DateTime(2026, 1, i + 1), '후기', 'photo-$i.jpg'),
+      );
+      final plots = List.filled(25, 0)..fillRange(0, 11, 1);
+      await file.writeAsString(
+        jsonEncode({
+          'entries': entries,
+          'plots': plots,
+          'savedLetters': {'2026-01-01': '응원'},
+          'treeNuts': 5,
+          'keepsakes': ['old'],
+          'viewedMemories': ['old'],
+        }),
+      );
+      final book = Journal(dir);
+      await book.load();
+      expect(book.balance, 0);
+      await book.start(0);
+      await book.finish('', null);
+      expect(book.balance, missions[0].nuts);
+      await book.save();
+      final next = Journal(dir);
+      await next.load();
+      expect(next.balance, book.balance);
+      expect(next.entries.length, 10);
+      expect(next.entries.last.review, '후기');
+      expect(next.entries.last.photo, 'photo-8.jpg');
+      expect(next.plots, plots);
+      expect(next.savedLetters['2026-01-01'], '응원');
+      final saved = jsonDecode(await file.readAsString()) as Map;
+      for (final field in ['treeNuts', 'keepsakes', 'viewedMemories']) {
+        expect(saved.containsKey(field), isFalse);
+      }
+    },
+  );
+
+  test(
     'existing 3x3 forest keeps positions, costs and journal after reload',
     () async {
       final dir = await Directory.systemTemp.createTemp('hbg-upgrade-');

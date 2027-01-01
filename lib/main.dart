@@ -122,16 +122,12 @@ class _DashboardState extends State<Dashboard> {
           .map((a) => a.title)
           .join(' · ');
       final reward = book.entries.first.mission;
-      final growth = book.lastGrowthBonus;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '도전 성공!   +${reward.xp} EXP   ·   도토리 +${reward.nuts}개'
-            '\n추억나무에 열매가 열렸어요.'
-            '${growth > 0 ? '\n나무 성장 보너스  ·  도토리 +$growth개' : ''}'
-            '${earned.isEmpty ? '' : '\n새 배지  $earned'}',
+            '도전 성공!   +${reward.xp} EXP   ·   도토리 +${reward.nuts}개${earned.isEmpty ? '' : '\n새 배지  $earned'}',
           ),
-          duration: Duration(seconds: growth > 0 ? 4 : 2),
+          duration: Duration(seconds: 2),
         ),
       );
     }

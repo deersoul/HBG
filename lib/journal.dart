@@ -63,7 +63,6 @@ class Entry {
   final String? photo;
   const Entry(this.id, this.time, this.review, this.photo);
   Mission get mission => missions[id];
-  String get memoryKey => '${time.toIso8601String()}/$id';
   Map<String, dynamic> toJson() => {
     'id': id,
     'time': time.toIso8601String(),
@@ -87,37 +86,6 @@ class Journal {
   Preferences prefs = Preferences();
   Set<int> favorites = {};
   Map<String, String> savedLetters = {};
-  static const growthAt = [0, 3, 10, 30, 60, 100, 200, 365];
-  static const growthBonus = 5;
-  int get treeStage => growthAt.lastIndexWhere((n) => entries.length >= n);
-  int get lastGrowthBonus =>
-      entries.isNotEmpty && growthAt.contains(entries.length) ? growthBonus : 0;
-  int _treeNuts = 0;
-  Set<String> keepsakes = {};
-  List<String> viewedMemories = [];
-
-  Future<void> remember(Entry item, {bool toggle = false}) =>
-      _enqueue(() async {
-        final key = item.memoryKey;
-        final prevSaved = keepsakes;
-        final prevViewed = viewedMemories;
-        if (toggle) {
-          keepsakes = Set.of(keepsakes);
-          if (!keepsakes.remove(key)) keepsakes.add(key);
-        } else {
-          viewedMemories = [
-            key,
-            ...viewedMemories.where((k) => k != key).take(11),
-          ];
-        }
-        try {
-          await _write(active, entries);
-        } catch (_) {
-          keepsakes = prevSaved;
-          viewedMemories = prevViewed;
-          rethrow;
-        }
-      });
   Future<void> toggleLetter(String date, String body) => _enqueue(() async {
     final next = Map.of(savedLetters);
     if (next.remove(date) == null) next[date] = body;
@@ -176,9 +144,11 @@ class Journal {
     return result;
   }
 
+  // Carry over already paid bonuses so placed decorations stay affordable.
+  int _priorCredits = 0;
   int get balance =>
       5 +
-      _treeNuts +
+      _priorCredits +
       entries.fold<int>(0, (s, e) => s + e.mission.nuts) -
       plots.fold(0, (total, id) => total + prices[id]);
   Future<void> decorate(int index, int item) => _enqueue(() async {
@@ -294,9 +264,7 @@ class Journal {
     final data = jsonDecode(raw);
     favorites = Set<int>.from(data['favorites'] ?? []);
     savedLetters = Map<String, String>.from(data['savedLetters'] ?? {});
-    keepsakes = Set<String>.from(data['keepsakes'] ?? []);
-    viewedMemories = List<String>.from(data['viewedMemories'] ?? []);
-    _treeNuts = data['treeNuts'] ?? 0;
+    _priorCredits = data['priorCredits'] ?? data['treeNuts'] ?? 0;
     recent = List<int>.from(data['recent'] ?? []);
     music = data['music'] ?? true;
     effects = data['effects'] ?? true;
@@ -311,22 +279,14 @@ class Journal {
     List<Entry> values, [
     List<int>? layout,
   ]) async {
-    // Award only on a new completion, never for a migrated journal or a reread.
-    final nextTreeNuts =
-        _treeNuts +
-        (values.length == entries.length + 1 && growthAt.contains(values.length)
-            ? growthBonus
-            : 0);
     final raw = jsonEncode({
-      'treeNuts': nextTreeNuts,
-      'keepsakes': keepsakes.toList(),
-      'viewedMemories': viewedMemories,
       'active': next,
       'entries': values,
       'plots': layout ?? plots,
       'prefs': prefs,
       'favorites': favorites.toList(),
       'savedLetters': savedLetters,
+      if (_priorCredits != 0) 'priorCredits': _priorCredits,
       'recent': recent,
       'music': music,
       'effects': effects,
@@ -339,7 +299,6 @@ class Journal {
       await tmp.rename(_file.path);
     }
     entries = values;
-    _treeNuts = nextTreeNuts;
     if (layout != null) plots = layout;
     active = next;
   }

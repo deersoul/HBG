@@ -115,8 +115,6 @@ void main() {
         "tent",
         "fire",
         "woodland",
-        "meadow",
-        "memory-oak",
       ]) {
         final data = await File('assets/$name.png').readAsBytes();
         final codec = await ui.instantiateImageCodec(data);
@@ -257,38 +255,6 @@ void main() {
     await t.pump(const Duration(seconds: 3));
     await t.pumpAndSettle();
     await save('06-history');
-    if (!playShots) {
-      for (int i = 1; i < 100; i++) {
-        final group = groups[i % groups.length];
-        final id = missions.indexWhere((m) => m.group == group);
-        final item = Entry(
-          id,
-          DateTime.now().subtract(Duration(days: i)),
-          i.isEven ? '기억하고 싶은 하루' : '',
-          null,
-        );
-        if (i < book.entries.length) {
-          book.entries[i] = item;
-        } else {
-          book.entries.add(item);
-        }
-      }
-      await tap('나의 숲');
-      await save('memory-forest');
-      await t.tap(find.byKey(const ValueKey('forest-tree')));
-      await t.pump();
-      await t.pump(const Duration(milliseconds: 500));
-      await save('memory-tree');
-      await t.tap(find.byTooltip('밤으로 보기'));
-      await save('memory-night');
-      await t.tap(find.byKey(const ValueKey('fruit-0')));
-      await t.pump();
-      await t.pump(const Duration(milliseconds: 700));
-      await t.pump();
-      await t.pump(const Duration(milliseconds: 500));
-      await save('memory-card');
-      await t.pumpWidget(const SizedBox.shrink());
-    }
     if (playShots) {
       await tap('업적');
       await save('badges');

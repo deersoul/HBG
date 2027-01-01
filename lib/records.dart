@@ -264,8 +264,7 @@ class _ReviewState extends State<Review> {
 class EntryList extends StatelessWidget {
   final Journal book;
   final List<Entry> values;
-  final ValueChanged<Entry>? onOpen;
-  const EntryList(this.book, this.values, {this.onOpen, super.key});
+  const EntryList(this.book, this.values, {super.key});
   @override
   Widget build(BuildContext context) => Column(
     children: [
@@ -290,37 +289,32 @@ class EntryList extends StatelessWidget {
         Expanded(
           child: ListView.builder(
             padding: const EdgeInsets.all(20),
-            itemCount: values.length,
+            itemCount: book.entries.length,
             itemBuilder: (context, i) {
-              final item = values[i];
+              final item = book.entries[i];
               return Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: InkWell(
-                  onTap: onOpen != null
-                      ? () => onOpen!(item)
-                      : () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (ctx) => Scaffold(
-                              body: SafeArea(
-                                child: Column(
-                                  children: [
-                                    bar(
-                                      '도전 돌아보기',
-                                      back: () => Navigator.pop(ctx),
-                                    ),
-                                    Expanded(
-                                      child: ListView(
-                                        padding: const EdgeInsets.all(20),
-                                        children: [card(ctx, item, true)],
-                                      ),
-                                    ),
-                                  ],
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (ctx) => Scaffold(
+                        body: SafeArea(
+                          child: Column(
+                            children: [
+                              bar('도전 돌아보기', back: () => Navigator.pop(ctx)),
+                              Expanded(
+                                child: ListView(
+                                  padding: const EdgeInsets.all(20),
+                                  children: [card(ctx, item, true)],
                                 ),
                               ),
-                            ),
+                            ],
                           ),
                         ),
+                      ),
+                    ),
+                  ),
                   child: card(context, item, false),
                 ),
               );
